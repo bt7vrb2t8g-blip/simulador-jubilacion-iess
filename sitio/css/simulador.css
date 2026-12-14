@@ -100,3 +100,28 @@
   .sim-tabla td.num > *{margin-left:auto}
   .sim-tabla td.num .sim-sub{display:none}
 }
+/* --- gráficos --- */
+.sim-graficos{margin-top:16px}
+.sim-graf{margin:0}
+.sim-graf h3{font:700 15.5px Montserrat,system-ui,sans-serif;color:var(--iess-navy);margin:0 0 2px}
+.gb,.ge{position:relative;display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.gb-fila,.ge-fila,.ge-eje{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:10px}
+.gb-nom{font-size:13px;color:var(--texto);line-height:1.25}
+.gb-pista{position:relative;display:flex;align-items:center;gap:8px;height:24px}
+.gb-barra{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}
+.gb-val{font:700 13.5px Montserrat,system-ui,sans-serif;color:var(--texto);white-space:nowrap}
+.gb-ref{position:absolute;top:-6px;bottom:-22px;left:calc(160px + (100% - 160px) * var(--ref) / 100);border-left:2px dashed var(--texto-2);pointer-events:none}
+.gb-ref span{position:absolute;bottom:0;left:4px;font-size:11.5px;color:var(--texto-2);white-space:nowrap;background:#fff;padding:0 3px}
+.gb{padding-bottom:22px}
+.ge-pista{position:relative;height:24px}
+.ge-linea{position:absolute;left:0;top:50%;height:2px;background:var(--borde);transform:translateY(-50%)}
+.ge-punto{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #fff}
+.ge-val{position:absolute;top:50%;transform:translate(12px,-50%);font:700 13.5px Montserrat,system-ui,sans-serif;color:var(--texto);white-space:nowrap}
+.ge-no{left:0;transform:translateY(-50%);color:var(--mal)}
+.ge-eje .ge-pista{height:18px;border-top:1px solid var(--borde)}
+.ge-tick{position:absolute;top:2px;transform:translateX(-50%);font-size:11.5px;color:var(--texto-2)}
+@media (max-width:640px){.gb-fila,.ge-fila,.ge-eje{grid-template-columns:96px minmax(0,1fr)}.gb-ref{left:calc(106px + (100% - 106px) * var(--ref) / 100)}}
+.gsub{font-size:13px;color:var(--texto-2);margin:0}
+.gb{padding-bottom:0}
+.gb-sueldo{padding-bottom:12px;border-bottom:1px solid var(--borde)}
+.gb-sueldo .gb-nom,.gb-sueldo .gb-val{color:var(--texto-2)}

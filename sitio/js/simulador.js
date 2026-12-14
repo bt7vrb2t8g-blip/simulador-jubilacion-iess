@@ -225,7 +225,38 @@
       '<div class="tabla-scroll"><table class="datos sim-tabla"><thead><tr>' +
       '<th>Propuesta</th><th class="num">Edad de jubilación ' + info('edad', 'edad de jubilación') + '</th><th class="num">Años de aporte que se piden ' + info('requeridos', 'años de aporte que se piden') + '</th><th class="num">Pensión al mes ' + info('pension', 'pensión al mes') + '</th><th class="num">Frente a las reglas actuales</th>' +
       '</tr></thead><tbody>' + filas + '</tbody></table></div>' +
-      '<p class="sim-nota-pie">Los valores están en <b>dólares de hoy</b> ' + info('pension', 'pensión al mes') + ' Suponen que usted aporta todos los meses hasta jubilarse.</p></div>';
+      '<p class="sim-nota-pie">Los valores están en <b>dólares de hoy</b> ' + info('pension', 'pensión al mes') + ' Suponen que usted aporta todos los meses hasta jubilarse.</p></div>' +
+      graficos(res, d);
+  }
+
+  // ---------- gráficos (HTML puro: barras de pensión y puntos de edad) ----------
+  function graficos(res, d) {
+    var ok = res.filter(function (x) { return x.ok; });
+    if (!ok.length) return '';
+    var maxP = Math.max(d.sueldo, Math.max.apply(null, ok.map(function (x) { return x.p.monto; }))) * 1.25;
+    var barras = '<div class="gb-fila gb-sueldo" title="Su sueldo de hoy: ' + usd(d.sueldo) + '"><span class="gb-nom">Su sueldo hoy</span><span class="gb-pista"><span class="gb-barra" style="width:' + (d.sueldo / maxP * 100).toFixed(1) + '%;background:#c3cbd8"></span><span class="gb-val">' + usd(d.sueldo) + '</span></span></div>' + res.map(function (x) {
+      var w = x.ok ? x.p.monto / maxP * 100 : 0;
+      var val = x.ok ? usd(x.p.monto) : 'No llegaría a jubilarse';
+      return '<div class="gb-fila" title="' + x.esc.nombre + ': ' + val + (x.ok ? ' al mes (' + Math.round(x.p.monto / d.sueldo * 100) + ' % de su sueldo)' : '') + '">' +
+        '<span class="gb-nom">' + x.esc.nombre + '</span>' +
+        '<span class="gb-pista"><span class="gb-barra" style="width:' + w.toFixed(1) + '%;background:' + x.esc.color + '"></span><span class="gb-val">' + val + '</span></span></div>';
+    }).join('');
+    var edades = ok.map(function (x) { return x.r.edad; });
+    var lo = Math.min(d.edad > 0 ? Math.max(55, Math.min.apply(null, edades) - 2) : 55, 60), hi = Math.max.apply(null, edades.concat([70])) + 2;
+    var pos = function (e) { return ((e - lo) / (hi - lo) * 100).toFixed(1); };
+    var ticks = '';
+    for (var t = Math.ceil(lo / 5) * 5; t <= hi; t += 5) ticks += '<span class="ge-tick" style="left:' + pos(t) + '%">' + t + '</span>';
+    var puntos = res.map(function (x) {
+      return '<div class="ge-fila" title="' + x.esc.nombre + ': ' + (x.ok ? 'a los ' + x.r.edad + ' años, en ' + x.r.anio : 'no llegaría a jubilarse') + '">' +
+        '<span class="gb-nom">' + x.esc.nombre + '</span><span class="ge-pista">' +
+        (x.ok ? '<span class="ge-linea" style="width:' + pos(x.r.edad) + '%"></span><span class="ge-punto" style="left:' + pos(x.r.edad) + '%;background:' + x.esc.color + '"></span><span class="ge-val" style="left:' + pos(x.r.edad) + '%">' + x.r.edad + ' años</span>' : '<span class="ge-val ge-no">No llegaría</span>') +
+        '</span></div>';
+    }).join('');
+    return '<div class="grid g2 sim-graficos">' +
+      '<figure class="card sim-graf"><h3>¿Cuánto recibiría al mes?</h3><p class="gsub">Pensión mensual en dólares de hoy, comparada con su sueldo actual.</p>' +
+      '<div class="gb">' + barras + '</div></figure>' +
+      '<figure class="card sim-graf"><h3>¿A qué edad podría jubilarse?</h3><p class="gsub">Edad a la que cumpliría los requisitos si aporta todos los meses.</p>' +
+      '<div class="ge">' + puntos + '<div class="ge-eje"><span class="gb-nom"></span><span class="ge-pista">' + ticks + '</span></div></div></figure></div>';
   }
 
   function init() {
