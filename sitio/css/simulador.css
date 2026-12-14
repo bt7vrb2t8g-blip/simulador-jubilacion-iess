@@ -33,3 +33,37 @@
 .sim-supuestos ul{margin:0;padding-left:18px;font-size:14px} .sim-supuestos li{margin-bottom:6px}
 @media (max-width:900px){.sim-campos{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.sim-campos{grid-template-columns:1fr}.sim-big{font-size:22px}}
+/* --- versión amigable: ayudas y ventanas de información --- */
+.paso{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--iess-azul);color:#fff;font:700 14px Montserrat,system-ui,sans-serif;margin-right:6px;vertical-align:2px}
+.section-t .paso{width:24px;height:24px;font-size:13px}
+.sim-form h2{font-size:17px}
+.sim-campo > label{font:600 14px Montserrat,system-ui,sans-serif;color:var(--iess-navy);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sim-campo legend{display:flex;align-items:center;gap:6px;font-size:14px}
+.info{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--iess-azul);background:#fff;color:var(--iess-azul);font:700 13px Montserrat,system-ui,sans-serif;cursor:pointer;padding:0;line-height:1;vertical-align:middle}
+.info:hover,.info:focus-visible{background:var(--iess-azul);color:#fff;outline:none;box-shadow:0 0 0 3px rgba(83,193,239,.45)}
+.info-txt{border:0;background:none;color:var(--iess-azul);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0}
+.sim-aviso{font-size:14px}
+.sim-dialog{border:0;border-radius:14px;padding:0;max-width:520px;width:calc(100% - 32px);box-shadow:0 20px 50px rgba(35,51,81,.3);color:var(--texto)}
+.sim-dialog::backdrop{background:rgba(23,32,52,.55)}
+.sim-dialog form{padding:24px 26px 20px;position:relative}
+.sim-dialog h2{font:700 18px Montserrat,system-ui,sans-serif;color:var(--iess-navy);margin:0 30px 12px 0;padding-bottom:10px;border-bottom:3px solid var(--amarillo)}
+.sim-dialog p,.sim-dialog li{font-size:15px;line-height:1.55}
+.sim-dialog ul{padding-left:20px}
+.gl-cerrar{margin-top:8px;border:0;border-radius:8px;background:var(--iess-azul);color:#fff;font:600 14px Montserrat,system-ui,sans-serif;padding:10px 22px;cursor:pointer;min-height:44px}
+.gl-cerrar:hover{background:var(--iess-navy)}
+.gl-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:#eef3fa;color:var(--iess-navy);font-size:22px;cursor:pointer}
+.sim-esc{flex-wrap:wrap}
+.sim-esc .info{margin-left:auto}
+.sim-frase{font-size:14px;color:var(--texto);margin-top:4px}
+.sim-comp{font-size:13px;border-radius:8px;padding:7px 10px;margin-top:6px;background:#eef3fa;color:var(--texto)}
+.sim-comp.peor{background:#fdf1e6}
+.sim-nota-pie{font-size:13.5px;color:var(--texto-2);margin:12px 0 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sim-tabla-box,.sim-detalles{margin-top:14px}
+.sim-tabla-box summary,.sim-detalles summary{cursor:pointer;font:600 14.5px Montserrat,system-ui,sans-serif;color:var(--iess-azul);min-height:28px}
+.sim-tabla-box[open] summary,.sim-detalles[open] summary{margin-bottom:12px}
+.sim-tabla th .info{width:18px;height:18px;font-size:11px;margin-left:2px}
+.sim-detalles{margin-top:24px}
+.sim-detalles-c h3{font:700 14.5px Montserrat,system-ui,sans-serif;color:var(--iess-navy);margin:14px 0 4px}
+.sim-detalles-c p,.sim-detalles-c li{font-size:13.5px;color:var(--texto-2)}
+.sim-metodo h3{display:flex;align-items:center;gap:6px}
+.sim-metodo h3 .info{margin-left:auto}
