@@ -67,3 +67,36 @@
 .sim-detalles-c p,.sim-detalles-c li{font-size:13.5px;color:var(--texto-2)}
 .sim-metodo h3{display:flex;align-items:center;gap:6px}
 .sim-metodo h3 .info{margin-left:auto}
+/* --- dos columnas: datos a la izquierda, resultados a la derecha --- */
+.sim-layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+.sim-layout .sim-form{position:static}
+.sim-layout .sim-campos{grid-template-columns:1fr;gap:14px}
+.sim-res-card h2{font:700 17px Montserrat,system-ui,sans-serif;color:var(--iess-navy);margin:0 0 12px}
+.sim-tabla{font-size:14px}
+.sim-tabla th{vertical-align:bottom}
+.sim-tabla td{padding:12px 10px;vertical-align:top}
+.sim-tabla td.sim-prop{min-width:170px}
+.sim-n{font:700 17px Montserrat,system-ui,sans-serif;color:var(--iess-navy);display:block}
+.sim-sub{display:block;font-size:12.5px;color:var(--texto-2)}
+.sim-notas{font-size:12.5px;color:var(--texto-2);margin-top:6px;line-height:1.45}
+.sim-notas .info{width:18px;height:18px;font-size:11px}
+.sim-comp{display:inline-block;font-size:12.5px;border-radius:8px;padding:5px 9px;background:#fdf1e6;text-align:right;white-space:nowrap}
+.sim-comp.mejor{background:var(--ok-bg)}
+.sim-no{color:var(--mal);font-weight:600}
+.sim-res-card .sim-nota-pie{margin-top:10px}
+@media (max-width:960px){
+  .sim-layout{grid-template-columns:1fr}
+  .sim-layout .sim-form{position:static}
+  .sim-layout .sim-campos{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .sim-layout .sim-campos{grid-template-columns:1fr}
+  .sim-tabla thead{display:none}
+  .sim-tabla,.sim-tabla tbody,.sim-tabla tr,.sim-tabla td{display:block;width:100%}
+  .sim-tabla tr{border-bottom:2px solid var(--borde);padding:6px 0}
+  .sim-tabla td{border:0;padding:5px 2px;text-align:left}
+  .sim-tabla td.num{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:right}
+  .sim-tabla td.num::before{content:attr(data-l);font-size:12.5px;color:var(--texto-2);text-align:left}
+  .sim-tabla td.num > *{margin-left:auto}
+  .sim-tabla td.num .sim-sub{display:none}
+}

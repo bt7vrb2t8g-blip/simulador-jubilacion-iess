@@ -199,42 +199,33 @@
     $('hijos-fila').hidden = d.sexo !== 'M';
     if (err) { out.innerHTML = '<p class="sim-error" role="alert">' + err + '</p>'; return; }
     var res = simula(d), base = res[0];
-    var cards = res.map(function (x) {
-      var cab = '<div class="sim-esc"><i style="background:' + x.esc.color + '"></i>' + x.esc.nombre + (x.esc.aprox ? ' <span class="sim-aprox">aprox.</span>' : '') + info(x.esc.id, x.esc.nombre) + '</div>';
-      if (!x.ok) return '<div class="card sim-card no" style="border-top-color:' + x.esc.color + '">' + cab + '<div class="sim-big">No llegaría a jubilarse</div><div class="sim-det">Aun aportando todos los meses, no completaría los años de aporte que se piden antes de los ' + EDAD_MAX + ' años.</div></div>';
-      var comp = '';
+    var filas = res.map(function (x) {
+      var nom = '<span class="esc-dot" style="background:' + x.esc.color + '"></span><b>' + x.esc.nombre + '</b>' + (x.esc.aprox ? ' <span class="sim-aprox">aprox.</span>' : '') + ' ' + info(x.esc.id, x.esc.nombre);
+      if (!x.ok) return '<tr><td class="sim-prop">' + nom + '</td><td colspan="4" class="sim-no">No llegaría a jubilarse: aun aportando todos los meses, no completaría los años que se piden antes de los ' + EDAD_MAX + ' años.</td></tr>';
+      var r = x.r, notas = [], comp = '—';
       if (x.esc.id !== 'actual' && base.ok) {
         var dy = x.r.edad - base.r.edad, dp = Math.round(x.p.monto - base.p.monto), partes = [];
-        if (dy !== 0) partes.push('<b>' + Math.abs(dy) + (Math.abs(dy) === 1 ? ' año ' : ' años ') + dif(dy, 'después', 'antes') + '</b>');
-        if (Math.abs(dp) >= 1) partes.push('<b>' + usd(Math.abs(dp)) + dif(dp, ' más', ' menos') + '</b> al mes');
-        comp = '<div class="sim-comp ' + (dy > 0 || dp < 0 ? 'peor' : 'igual') + '">' + (partes.length ? 'Frente a las reglas actuales: ' + partes.join(' y ') + '.' : 'Igual que con las reglas actuales.') + '</div>';
+        if (dy !== 0) partes.push(Math.abs(dy) + (Math.abs(dy) === 1 ? ' año ' : ' años ') + dif(dy, 'después', 'antes'));
+        if (Math.abs(dp) >= 1) partes.push(usd(Math.abs(dp)) + dif(dp, ' más', ' menos') + ' al mes');
+        comp = '<span class="sim-comp ' + (dy > 0 || dp < 0 ? 'peor' : 'mejor') + '">' + (partes.length ? partes.join('<br>') : 'Igual') + '</span>';
       }
-      return '<div class="card sim-card" style="border-top-color:' + x.esc.color + '">' + cab +
-        '<div class="sim-frase">Podría jubilarse en <b>' + x.r.anio + '</b>, a los <b>' + x.r.edad + ' años</b>, y recibiría cerca de</div>' +
-        '<div class="sim-big">' + usd(x.p.monto) + '<small> al mes</small></div>' +
-        '<div class="sim-det">Es el ' + Math.round(x.p.monto / d.sueldo * 100) + ' % de su sueldo de hoy.</div>' + comp + '</div>';
-    }).join('');
-    var filas = res.map(function (x) {
-      if (!x.ok) return '<tr><td><span class="esc-dot" style="background:' + x.esc.color + '"></span>' + x.esc.nombre + '</td><td colspan="4">No llegaría a jubilarse antes de los ' + EDAD_MAX + ' años.</td></tr>';
-      var r = x.r, notas = [];
       if (x.adquirido) notas.push('Como cumple las reglas actuales antes de ' + REF + ', las conserva ' + info('adquirido', 'derecho adquirido'));
       if (r.extra) notas.push('Incluye ' + r.extra + ' meses de aportes extra por sus hijos.');
       if (r.primero && r.primero.anio < r.anio) notas.push('Podría jubilarse antes: desde ' + r.primero.anio + ', a los ' + r.primero.edad + ' años.');
       if (x.p.tope) notas.push('Recibe la pensión ' + x.p.tope + ' ' + info('minima', 'pensión mínima y máxima'));
       if (x.p.peso !== undefined && x.p.peso < 1) notas.push('Su pensión mezcla las reglas actuales y las nuevas ' + info('transicion', 'transición'));
-      return '<tr><td><span class="esc-dot" style="background:' + x.esc.color + '"></span>' + x.esc.nombre + (x.esc.aprox ? ' <span class="sim-aprox">aprox.</span>' : '') + '</td>' +
-        '<td class="num">' + r.edad + ' años<br><span class="sim-pct">en ' + r.anio + '</span></td>' +
-        '<td class="num">' + anosTxt(r.req) + '</td><td class="num">' + anosTxt(r.meses + r.extra) + '</td>' +
-        '<td class="num"><b>' + usd(x.p.monto) + '</b></td>' +
-        '</tr>' + (notas.length ? '<tr class="sim-nota"><td></td><td colspan="4">' + notas.join(' ') + '</td></tr>' : '');
+      return '<tr><td class="sim-prop">' + nom + (notas.length ? '<div class="sim-notas">' + notas.join(' ') + '</div>' : '') + '</td>' +
+        '<td class="num" data-l="Edad de jubilación"><b class="sim-n">' + r.edad + ' años</b><span class="sim-sub">en ' + r.anio + '</span></td>' +
+        '<td class="num" data-l="Años de aporte que se piden">' + anosTxt(r.req) + '<span class="sim-sub">usted tendría ' + anosTxt(r.meses + r.extra) + '</span></td>' +
+        '<td class="num" data-l="Pensión al mes"><b class="sim-n">' + usd(x.p.monto) + '</b><span class="sim-sub">' + Math.round(x.p.monto / d.sueldo * 100) + ' % de su sueldo</span></td>' +
+        '<td class="num" data-l="Frente a las reglas actuales">' + comp + '</td></tr>';
     }).join('');
     var pedido = d.desde && d.desde > BASE ? ' (desde ' + d.desde + ')' : '';
-    out.innerHTML = '<h2 class="section-t"><span class="paso">2</span> Su resultado' + pedido + '</h2>' +
-      '<div class="grid g4 sim-cards">' + cards + '</div>' +
-      '<p class="sim-nota-pie">Los valores están en <b>dólares de hoy</b> ' + info('pension', 'pensión al mes') + ' Suponen que usted aporta todos los meses hasta jubilarse.</p>' +
-      '<details class="card sim-tabla-box"><summary>Ver el detalle en una tabla</summary><div class="tabla-scroll"><table class="datos sim-tabla"><thead><tr>' +
-      '<th>Propuesta</th><th class="num">Edad de jubilación ' + info('edad', 'edad de jubilación') + '</th><th class="num">Años de aporte que se piden ' + info('requeridos', 'años de aporte que se piden') + '</th><th class="num">Sus años de aporte ' + info('suyos', 'sus años de aporte') + '</th><th class="num">Pensión al mes ' + info('pension', 'pensión al mes') + '</th>' +
-      '</tr></thead><tbody>' + filas + '</tbody></table></div></details>';
+    out.innerHTML = '<div class="card sim-res-card"><h2><span class="paso">2</span> Su resultado' + pedido + '</h2>' +
+      '<div class="tabla-scroll"><table class="datos sim-tabla"><thead><tr>' +
+      '<th>Propuesta</th><th class="num">Edad de jubilación ' + info('edad', 'edad de jubilación') + '</th><th class="num">Años de aporte que se piden ' + info('requeridos', 'años de aporte que se piden') + '</th><th class="num">Pensión al mes ' + info('pension', 'pensión al mes') + '</th><th class="num">Frente a las reglas actuales</th>' +
+      '</tr></thead><tbody>' + filas + '</tbody></table></div>' +
+      '<p class="sim-nota-pie">Los valores están en <b>dólares de hoy</b> ' + info('pension', 'pensión al mes') + ' Suponen que usted aporta todos los meses hasta jubilarse.</p></div>';
   }
 
   function init() {

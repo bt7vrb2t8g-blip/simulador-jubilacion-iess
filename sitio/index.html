@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/simulador.css?v=2">
+<link rel="stylesheet" href="css/simulador.css?v=3">
 </head>
 <body>
 <header class="topbar">
@@ -28,6 +28,7 @@
 
     <div class="aviso sim-aviso" role="note"><b>Es solo un cálculo aproximado.</b> No es el valor oficial que le dará el IESS y no le da ningún derecho. Las propuestas todavía se están analizando y pueden cambiar. <button type="button" class="info-txt" data-term="referencial">¿Por qué es aproximado?</button></div>
 
+    <div class="sim-layout">
     <form id="form-sim" class="card sim-form" novalidate>
       <h2><span class="paso">1</span> Cuéntenos sobre usted</h2>
       <div class="sim-campos">
@@ -43,7 +44,7 @@
         <div class="sim-campo"><label for="anios">¿Cuántos años ha aportado al IESS? <button type="button" class="info" data-term="aportes" aria-label="¿Qué son los años de aporte?">?</button></label>
           <input id="anios" type="number" inputmode="decimal" min="0" max="75" step="0.5" value="15">
           <small>Puede verlo en su historia laboral en la página del IESS. Si no lo sabe, ponga un aproximado.</small></div>
-        <div class="sim-campo"><label for="sueldo">¿Cuánto gana al mes, en promedio? (USD) <button type="button" class="info" data-term="sueldo" aria-label="¿Qué sueldo debo poner?">?</button></label>
+        <div class="sim-campo"><label for="sueldo">¿Cuánto gana al mes? (USD) <button type="button" class="info" data-term="sueldo" aria-label="¿Qué sueldo debo poner?">?</button></label>
           <input id="sueldo" type="number" inputmode="decimal" min="1" step="10" value="900">
           <small>El sueldo sobre el que aporta al IESS. El sueldo básico en 2026 es <b id="sbu-hoy"></b>.</small></div>
         <div class="sim-campo"><label for="desde">¿Desde qué año le gustaría jubilarse?</label>
@@ -54,7 +55,8 @@
       </div>
     </form>
 
-    <div id="resultado" aria-live="polite"></div>
+    <div id="resultado" class="sim-res" aria-live="polite"></div>
+    </div>
 
     <h2 class="section-t">¿Qué es cada propuesta?</h2>
     <div class="grid g2 sim-metodo">
@@ -94,6 +96,6 @@
 </div>
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
 <script src="data/simulador.js?v=1" defer></script>
-<script src="js/simulador.js?v=2" defer></script>
+<script src="js/simulador.js?v=3" defer></script>
 </body>
 </html>
