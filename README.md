@@ -19,7 +19,7 @@ datos/*.csv  ──►  extraccion/simulador.py  ──►  sitio/data/simulador
   - esperanza de vida por edad (ajuste de Gompertz a la tabla 10.1, que reproduce sus tres valores);
   - requisitos de la reforma urgente (75 % = 1,20 / 1,60 del aumento de la reforma integral).
 - La relación de soporte de Ecuador (20–64 / 65+) viene de ONU, World Population Prospects 2024.
-- `sitio/`: la página. No contiene cifras propias: todo lo lee de `sitio/data/simulador.js`.
+- `sitio/`: la página (gráficos con ECharts incluido en `sitio/js/vendor/`, licencia Apache 2.0). No contiene cifras propias: todo lo lee de `sitio/data/simulador.js`.
 - GitHub Actions publica `sitio/` en GitHub Pages en cada cambio a `main`.
 
 Después de cambiar un CSV: `python3 extraccion/simulador.py` y hacer *commit*.

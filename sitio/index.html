@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/simulador.css?v=4">
+<link rel="stylesheet" href="css/simulador.css?v=5">
 </head>
 <body>
 <header class="topbar">
@@ -40,12 +40,12 @@
           </div>
         </fieldset>
         <div class="sim-campo"><label for="edad">¿Cuántos años tiene?</label>
-          <input id="edad" type="number" inputmode="numeric" min="18" max="90" step="1" value="45"></div>
+          <div class="sim-dual"><input id="edad-r" type="range" min="18" max="75" step="1" aria-label="Edad (deslizar)"><input id="edad" type="number" inputmode="numeric" min="18" max="90" step="1" value="45"></div></div>
         <div class="sim-campo"><label for="anios">¿Cuántos años ha aportado al IESS? <button type="button" class="info" data-term="aportes" aria-label="¿Qué son los años de aporte?">?</button></label>
-          <input id="anios" type="number" inputmode="decimal" min="0" max="75" step="0.5" value="15">
+          <div class="sim-dual"><input id="anios-r" type="range" min="0" max="50" step="0.5" aria-label="Años de aporte (deslizar)"><input id="anios" type="number" inputmode="decimal" min="0" max="75" step="0.5" value="15"></div>
           <small>Puede verlo en su historia laboral en la página del IESS. Si no lo sabe, ponga un aproximado.</small></div>
         <div class="sim-campo"><label for="sueldo">¿Cuánto gana al mes? (USD) <button type="button" class="info" data-term="sueldo" aria-label="¿Qué sueldo debo poner?">?</button></label>
-          <input id="sueldo" type="number" inputmode="decimal" min="1" step="10" value="900">
+          <div class="sim-dual"><input id="sueldo-r" type="range" min="482" max="5000" step="10" aria-label="Sueldo (deslizar)"><input id="sueldo" type="number" inputmode="decimal" min="1" step="10" value="900"></div>
           <small>El sueldo sobre el que aporta al IESS. El sueldo básico en 2026 es <b id="sbu-hoy"></b>.</small></div>
         <div class="sim-campo"><label for="desde">¿Desde qué año le gustaría jubilarse?</label>
           <select id="desde"></select>
@@ -55,7 +55,15 @@
       </div>
     </form>
 
-    <div id="resultado" class="sim-res" aria-live="polite"></div>
+    <div class="sim-der">
+      <div id="resultado" class="sim-res" aria-live="polite"></div>
+      <figure class="card sim-graf"><h3>¿Cuánto recibiría según la edad a la que se jubile?</h3>
+        <p class="gsub">Cada línea empieza cuando usted ya cumple los requisitos. El punto grande marca su resultado. Pase el cursor o toque el gráfico para ver los valores; toque un nombre para ocultarlo.</p>
+        <div id="g-pension" class="sim-chart" role="img" aria-label="Pensión mensual estimada según la edad de jubilación, por propuesta"></div></figure>
+      <figure class="card sim-graf"><h3>Sus años de aporte frente a lo que pide cada propuesta</h3>
+        <p class="gsub">La línea azul oscuro son sus años de aporte. Puede jubilarse cuando su línea alcanza la línea de la propuesta.</p>
+        <div id="g-aportes" class="sim-chart" role="img" aria-label="Años de aporte de la persona frente a los requeridos por cada propuesta, según la edad"></div></figure>
+    </div>
     </div>
 
     <h2 class="section-t">¿Qué es cada propuesta?</h2>
@@ -95,7 +103,8 @@
   <footer class="pie-daie"><div class="pie-dir">Dirección Actuarial, de Investigación y Estadística — IESS</div><div class="pie-sub"><span>Subdirección Nacional Actuarial</span><span>Subdirección Nacional de Estadística, Investigación y Ciencia de Datos</span></div></footer>
 </div>
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
+<script src="js/vendor/echarts.min.js" defer></script>
 <script src="data/simulador.js?v=1" defer></script>
-<script src="js/simulador.js?v=4" defer></script>
+<script src="js/simulador.js?v=5" defer></script>
 </body>
 </html>

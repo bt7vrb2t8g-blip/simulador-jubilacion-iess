@@ -125,3 +125,20 @@
 .gb{padding-bottom:0}
 .gb-sueldo{padding-bottom:12px;border-bottom:1px solid var(--borde)}
 .gb-sueldo .gb-nom,.gb-sueldo .gb-val{color:var(--texto-2)}
+/* --- interactivo: deslizadores, gráficos y filas resaltables --- */
+.sim-dual{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:center}
+.sim-dual input[type=number]{text-align:right;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--iess-azul) var(--p,50%),#dde3ec var(--p,50%));cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--iess-azul);box-shadow:0 2px 6px rgba(35,51,81,.25);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--iess-azul)}
+input[type=range]:focus-visible{outline:2px solid var(--iess-celeste);outline-offset:4px}
+.sim-der{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sim-der .sim-graf{margin:0}
+.sim-chart{width:100%;height:330px;margin-top:8px}
+.sim-tabla tr[data-esc]{cursor:pointer;transition:background .15s}
+.sim-tabla tr[data-esc]:hover{background:#f5f8fc}
+.sim-tabla tr[data-esc]:focus-visible{outline:2px solid var(--iess-celeste);outline-offset:-2px}
+.sim-tabla tr.activa{background:#eef3fa;box-shadow:inset 4px 0 0 var(--iess-azul)}
+.sim-tip{color:var(--iess-azul);font-weight:600}
+@media (max-width:640px){.sim-chart{height:300px}.sim-dual{grid-template-columns:minmax(0,1fr) 80px}}
