@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de jubilación · Estudios Actuariales IESS 2024</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/estilo.css?v=1">
+<link rel="stylesheet" href="css/simulador.css?v=1">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo-box"><img src="img/logo-iess.png" alt="IESS - Instituto Ecuatoriano de Seguridad Social" width="115" height="50"></span>
+    <span class="brand-txt">Estudios Actuariales<small>Dirección Actuarial, de Investigación y Estadística</small></span>
+  </div>
+  <span class="corte">Corte al 31-dic-2024</span>
+</header>
+<div class="tricolor"><i></i><i></i><i></i></div>
+<nav class="tabs" aria-label="Secciones"><div class="grupo"><span class="grupo-t">Para la ciudadanía</span><div class="grupo-l"><a href="index.html" class="activo" aria-current="page"><span class="st sim"></span>Simulador de jubilación</a></div></div></nav>
+<div class="layout">
+  <main id="main" tabindex="-1">
+    <div class="migas">Seguro de Invalidez, Vejez y Muerte (IVM)</div>
+    <h1>¿Cuándo podría jubilarse y cuánto recibiría?</h1>
+    <p class="lead">Ingrese sus datos y compare la edad de jubilación, los años de aporte requeridos y la pensión estimada con la normativa actual y con las tres propuestas de reforma analizadas en el estudio actuarial del IVM 2024.</p>
+
+    <div class="aviso sim-aviso" role="note"><b>Estimación referencial.</b> Este simulador no reemplaza el cálculo oficial del IESS ni constituye un derecho. Las reformas son propuestas en análisis y sus reglas pueden cambiar. Los resultados dependen de supuestos simplificados (aportes continuos y sueldo constante en términos reales).</div>
+
+    <form id="form-sim" class="card sim-form" novalidate>
+      <h2>Sus datos</h2>
+      <div class="sim-campos">
+        <fieldset class="sim-campo">
+          <legend>Sexo</legend>
+          <div class="sim-radios">
+            <label><input type="radio" name="sexo" value="M" checked> Mujer</label>
+            <label><input type="radio" name="sexo" value="H"> Hombre</label>
+          </div>
+        </fieldset>
+        <label class="sim-campo"><span>Edad actual (años)</span>
+          <input id="edad" type="number" inputmode="numeric" min="18" max="90" step="1" value="45"></label>
+        <label class="sim-campo"><span>Años aportados al IESS hasta hoy</span>
+          <input id="anios" type="number" inputmode="decimal" min="0" max="75" step="0.5" value="15"></label>
+        <label class="sim-campo"><span>Sueldo promedio mensual (USD)</span>
+          <input id="sueldo" type="number" inputmode="decimal" min="1" step="10" value="900">
+          <small>Promedio de su vida laboral, en dólares de hoy. SBU 2026: <b id="sbu-hoy"></b>.</small></label>
+        <label class="sim-campo"><span>¿Desde qué año quiere jubilarse?</span>
+          <select id="desde"></select></label>
+        <label class="sim-campo" id="hijos-fila"><span>Hijos nacidos vivos o adoptados</span>
+          <select id="hijos"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3 o más</option></select>
+          <small>La reforma integral reconoce 6 meses de aporte por hijo, hasta 18 meses.</small></label>
+      </div>
+    </form>
+
+    <div id="resultado" aria-live="polite"></div>
+
+    <h2 class="section-t">¿Cómo se calcula?</h2>
+    <div class="grid g2 sim-metodo">
+      <div class="card"><h3><span class="esc-dot" style="background:var(--s-legal)"></span>Normativa actual</h3>
+        <p>Puede jubilarse a los 60 años con 30 años de aporte, a los 65 con 15, a los 70 con 10, o a cualquier edad con 40 años de aporte. La pensión es el promedio de los 5 mejores años de sueldo multiplicado por un coeficiente que sube con los años de aporte (43,75 % con 5 años; 75 % con 30; 100 % con 40). Hay pensiones mínimas y máximas en función del SBU y de los años aportados.</p>
+        <p class="fuente">Estudio actuarial IVM 2024, tablas 3.7 y 3.15 (p. 82 y 86).</p></div>
+      <div class="card"><h3><span class="esc-dot" style="background:var(--s-reforma_integral)"></span>Reforma integral</h3>
+        <p>Desde 2028, los años de aporte requeridos suben gradualmente (1 mes el primer año, 2 el segundo… hasta 10 meses por año) hasta que el tiempo de aporte sea 1,6 veces la esperanza de vida a la edad de jubilación. La pensión es la base de cálculo (con décimos) por un coeficiente entre 50 % y 85 % que crece con los años de aporte y la edad, y decrece con el ingreso y el envejecimiento del país. Mínimo de 15 % o 25 % y máximo de 250 % de la canasta básica. Las madres suman 6 meses por hijo, hasta 18.</p>
+        <p class="fuente">Tabla 10.2 (p. 432); medidas 10.3.3 a 10.3.7 (p. 437 a 454). Relación de soporte de Ecuador: ONU, World Population Prospects 2024.</p></div>
+      <div class="card"><h3><span class="esc-dot" style="background:var(--s-reforma_urgente)"></span>Reforma urgente <span class="sim-aprox">aprox.</span></h3>
+        <p>Usa un Coeficiente de Sostenibilidad Demográfica de 1,20 en lugar de 1,60, con una transición más suave. El estudio no publica su tabla de requisitos por edad y año, por lo que el simulador la aproxima: el aumento de aportes es el 75 % (1,20 / 1,60) del que pide la reforma integral. La pensión es la base de cálculo (con décimos) por un coeficiente entre 50 % y 85 % según años de aporte y edad; se mantienen los mínimos y máximos actuales.</p>
+        <p class="fuente">Medidas 10.4.1 a 10.4.4 (p. 512 a 520).</p></div>
+      <div class="card"><h3><span class="esc-dot" style="background:var(--s-reforma_comision)"></span>Propuesta de la Comisión</h3>
+        <p>Edad mínima de 60 años y años de aporte que suben hasta 2038 según la edad (por ejemplo, 35 años de aporte a los 60 y 25 a los 65). La pensión es una básica de medio SBU más una parte variable de hasta 60 % del sueldo, que depende de los años de aporte frente a la esperanza de vida a esa edad (distinta para hombres y mujeres). Máximo de USD 2.500 de 2028. Quien ya aportaba combina las reglas actuales y las nuevas según los años en cada una.</p>
+        <p class="fuente">Tabla 10.58 y medidas 10.5.1 a 10.5.7 (p. 542 a 544).</p></div>
+    </div>
+    <div class="card sim-supuestos">
+      <h3>Supuestos del simulador</h3>
+      <ul>
+        <li>Los montos están en dólares de 2026: no incluyen la inflación futura. La inflación (1,55 %) y el crecimiento del SBU (2,43 %) son las hipótesis del estudio (p. 51).</li>
+        <li>Se supone que usted aporta todos los meses desde hoy hasta jubilarse y que su sueldo promedio se mantiene en términos reales.</li>
+        <li>Si usted cumple los requisitos actuales antes de 2028, se considera que conserva esas reglas en todos los escenarios (derecho adquirido).</li>
+        <li>La esperanza de vida por edad se estima a partir de los valores a los 60, 65 y 70 años publicados en el estudio (p. 429 y 59).</li>
+        <li>No incluye jubilaciones especiales, por discapacidad, invalidez, ni la totalización de aportes con otros sistemas.</li>
+      </ul>
+    </div>
+  </main>
+  <footer class="pie-daie"><div class="pie-dir">Dirección Actuarial, de Investigación y Estadística — IESS</div><div class="pie-sub"><span>Subdirección Nacional Actuarial</span><span>Subdirección Nacional de Estadística, Investigación y Ciencia de Datos</span></div></footer>
+</div>
+<script src="data/simulador.js?v=1" defer></script>
+<script src="js/simulador.js?v=1" defer></script>
+</body>
+</html>

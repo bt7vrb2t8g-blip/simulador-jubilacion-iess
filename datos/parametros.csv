@@ -1,0 +1,19 @@
+clave,valor,descripcion,fuente
+anio_base,2026,Año de referencia: los montos se expresan en dólares de este año,Supuesto del simulador
+sbu_base,482,Salario básico unificado del año base (USD),"Estudio IVM p. 452 (pensión máxima 2026 USD 2.651 = 5,5 SBU)"
+cfbc_base,682.51,Canasta Familiar Básica de Consumo del año base (USD); implícita en 3 CFBC = USD 2.047,53,Estudio IVM p. 452
+inflacion,1.55,Inflación promedio anual (%),Estudio IVM p. 51
+crecimiento_sbu,2.43,Crecimiento anual del SBU (%),Estudio IVM p. 51
+inicio_reforma,2028,Primer año de aplicación de las reformas,Estudio IVM p. 429 y p. 542
+csd_integral,1.6,Coeficiente de Sostenibilidad Demográfica de la reforma integral,Estudio IVM p. 430
+csd_urgente,1.2,Coeficiente de Sostenibilidad Demográfica de la reforma urgente,Estudio IVM p. 512
+ev60,28.18,Esperanza de vida a los 60 años (ambos sexos),Estudio IVM p. 429 (tabla 10.1)
+ev65,23.72,Esperanza de vida a los 65 años (ambos sexos),Estudio IVM p. 429 (tabla 10.1)
+ev70,19.49,Esperanza de vida a los 70 años (ambos sexos),Estudio IVM p. 429 (tabla 10.1)
+ev60_hombres,26.55,Esperanza de vida a los 60 años de jubilados de vejez hombres (2024),Estudio IVM p. 59 (tabla 1.4)
+ev60_mujeres,29.62,Esperanza de vida a los 60 años de jubiladas de vejez mujeres (2024),Estudio IVM p. 59 (tabla 1.4)
+meses_por_hijo,6,Meses reconocidos a la madre por cada hijo (reforma integral),Estudio IVM p. 437
+meses_hijos_max,18,Máximo de meses reconocidos por hijos (reforma integral),Estudio IVM p. 437
+comision_basica_sbu,0.5,Pensión básica de la Comisión en fracción del SBU de 2028,Estudio IVM p. 543
+comision_tr_max,0.60,Tasa de reemplazo máxima de la pensión variable de la Comisión,Estudio IVM p. 543
+comision_pension_max_2028,2500,Pensión máxima de la Comisión en 2028 (USD; se ajusta con inflación),Estudio IVM p. 544
