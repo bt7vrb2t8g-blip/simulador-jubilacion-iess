@@ -14,10 +14,11 @@ datos/*.csv  ──►  extraccion/simulador.py  ──►  sitio/data/simulador
 
 - `datos/`: reglas de cada escenario en CSV; cada archivo cita la página del PDF del
   estudio IVM de donde sale (requisitos de edad y aportes, coeficientes, mínimos y máximos).
+- `datos/EdadImposiciones*.tsv`: meses de imposiciones requeridos por edad (55–99) y año
+  (2024–2099) en cada escenario, elaborados por la DAIE. `R/Comparacion.R` es el cálculo de
+  referencia de la edad de jubilación; el simulador aplica el mismo algoritmo en `sitio/js/simulador.js`.
 - `extraccion/simulador.py` (Python 3, sin dependencias) arma `sitio/data/simulador.js` y estima
-  lo que el estudio no publica en tabla:
-  - esperanza de vida por edad (ajuste de Gompertz a la tabla 10.1, que reproduce sus tres valores);
-  - requisitos de la reforma urgente (75 % = 1,20 / 1,60 del aumento de la reforma integral).
+  la esperanza de vida por edad (ajuste de Gompertz a la tabla 10.1, que reproduce sus tres valores).
 - La relación de soporte de Ecuador (20–64 / 65+) viene de ONU, World Population Prospects 2024.
 - `sitio/`: la página (gráficos con ECharts incluido en `sitio/js/vendor/`, licencia Apache 2.0). No contiene cifras propias: todo lo lee de `sitio/data/simulador.js`.
 - GitHub Actions publica `sitio/` en GitHub Pages en cada cambio a `main`.

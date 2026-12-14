@@ -8,12 +8,12 @@
   var INF = P.inflacion / 100;
   var G_SBU = (1 + P.crecimiento_sbu / 100) / (1 + INF) - 1; // crecimiento real del SBU
   var CFBC = P.cfbc_base; // la canasta se mueve con la inflación: constante en dólares de 2026
-  var ULT_TABLA = 2064, EDAD_MAX = 99;
+  var EDAD_MAX = 99;
 
   var ESC = [
     { id: 'actual', nombre: 'Reglas actuales', color: 'var(--s-legal)', hex: '#257de0' },
     { id: 'integral', nombre: 'Reforma integral', color: 'var(--s-reforma_integral)', hex: '#008a17' },
-    { id: 'urgente', nombre: 'Reforma urgente', color: 'var(--s-reforma_urgente)', hex: '#6a4ce2', aprox: true },
+    { id: 'urgente', nombre: 'Reforma urgente', color: 'var(--s-reforma_urgente)', hex: '#6a4ce2' },
     { id: 'comision', nombre: 'Propuesta de la Comisión', color: 'var(--s-reforma_comision)', hex: '#f2a600' }
   ];
 
@@ -33,32 +33,15 @@
   function tabla(obj, clave, min, max) { var k = Math.max(min, Math.min(max, clave)); return obj[k]; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-  // ---------- requisitos de acceso (meses de aporte) ----------
-  function reqActual(edad) {
-    var r = [480];
-    if (edad >= 60) r.push(360);
-    if (edad >= 65) r.push(180);
-    if (edad >= 70) r.push(120);
-    return Math.min.apply(null, r);
-  }
-  function reqTabla(t, edad, anio) {
-    if (edad < 55) return null;
-    var fila = t[Math.min(edad, EDAD_MAX)];
-    if (!fila) return null;
-    var v = fila[Math.min(anio, ULT_TABLA)];
-    return v === undefined ? null : v;
-  }
-  function reqComision(edad, anio) {
-    if (edad < 60) return null;
-    var fila = S.comision.meses[Math.min(edad, 70)];
-    return fila[clamp(anio, 2028, 2038)];
-  }
-  // meses requeridos para jubilarse a esa edad en ese año (null = no es posible a esa edad)
+  // ---------- requisitos de acceso (meses de imposiciones) ----------
+  // Tablas oficiales EdadImposiciones*.tsv (edad 55-99, año 2024-2099); vacío = no es posible.
+  var ULT_ANIO = 2099;
   function requisito(esc, edad, anio) {
-    if (esc === 'actual' || anio < REF) return reqActual(edad);
-    if (esc === 'integral') return reqTabla(S.integral.meses, edad, anio);
-    if (esc === 'urgente') return reqTabla(S.urgente.meses, edad, anio);
-    return reqComision(edad, anio);
+    if (edad < 55) return null;
+    var fila = S.meses[esc][Math.min(edad, EDAD_MAX)];
+    if (!fila) return null;
+    var v = fila[Math.min(anio, ULT_ANIO)];
+    return v === undefined ? null : v;
   }
 
   // ---------- monto de la pensión (mensual, dólares de 2026) ----------
@@ -108,26 +91,23 @@
   }
 
   // ---------- búsqueda del primer año en que cumple ----------
+  // Igual que R/Comparacion.R: desde los 55 años (o la edad actual), suma 12 imposiciones por año
+  // hasta que alcanza la tabla del escenario. La pensión usa las reglas de cálculo de cada
+  // propuesta desde 2028; antes de ese año, las actuales.
+  function reglasPension(esc, anio) { return (esc === 'actual' || anio < REF) ? 'actual' : esc; }
+  function credito(d, reglas) { return (reglas === 'integral' && d.sexo === 'M') ? Math.min(d.hijos * P.meses_por_hijo, P.meses_hijos_max) : 0; }
   function simula(d) {
-    var credito = d.sexo === 'M' ? Math.min(d.hijos * P.meses_por_hijo, P.meses_hijos_max) : 0;
     var mesesHoy = Math.round(d.anios * 12);
-    // derecho adquirido: si cumple las reglas actuales antes de la reforma, las conserva
-    var adquirido = null;
-    for (var y0 = BASE; y0 < REF; y0++) {
-      var e0 = d.edad + (y0 - BASE), m0 = mesesHoy + (y0 - BASE) * 12;
-      if (m0 >= reqActual(e0)) { adquirido = y0; break; }
-    }
     return ESC.map(function (esc) {
       var desde = Math.max(BASE, d.desde || BASE), primero = null;
       for (var y = BASE; d.edad + (y - BASE) <= EDAD_MAX; y++) {
         var edad = d.edad + (y - BASE), meses = mesesHoy + (y - BASE) * 12;
-        var reglas = (esc.id === 'actual' || adquirido !== null || y < REF) ? 'actual' : esc.id;
-        var extra = reglas === 'integral' ? credito : 0;
-        var req = requisito(reglas, edad, y);
+        var reglas = reglasPension(esc.id, y), extra = credito(d, reglas);
+        var req = requisito(esc.id, edad, y);
         if (req === null || meses + extra < req) continue;
         var r = { anio: y, edad: edad, meses: meses, req: req, extra: extra, reglas: reglas };
         if (!primero) primero = r;
-        if (y >= desde) { r.primero = primero; return calcula(esc, r, d, adquirido); }
+        if (y >= desde) { r.primero = primero; return calcula(esc, r, d); }
       }
       return { esc: esc, ok: false, primero: primero };
     });
@@ -135,35 +115,30 @@
   // para los gráficos: requisito y pensión si se jubilara a cada edad, desde hoy hasta EDAD_GRAF
   var EDAD_GRAF = 80;
   function curvas(d) {
-    var credito = d.sexo === 'M' ? Math.min(d.hijos * P.meses_por_hijo, P.meses_hijos_max) : 0;
-    var mesesHoy = Math.round(d.anios * 12), adquirido = null, edades = [];
-    for (var y0 = BASE; y0 < REF; y0++) {
-      if (mesesHoy + (y0 - BASE) * 12 >= reqActual(d.edad + (y0 - BASE))) { adquirido = y0; break; }
-    }
+    var mesesHoy = Math.round(d.anios * 12), edades = [];
     for (var e = Math.max(d.edad, 55); e <= Math.max(EDAD_GRAF, d.edad + 5); e++) edades.push(e);
     var propios = edades.map(function (e) { return +((mesesHoy + (e - d.edad) * 12) / 12).toFixed(2); });
     var series = ESC.map(function (esc) {
       var req = [], pen = [];
       edades.forEach(function (edad) {
         var y = BASE + (edad - d.edad), meses = mesesHoy + (y - BASE) * 12;
-        var reglas = (esc.id === 'actual' || adquirido !== null || y < REF) ? 'actual' : esc.id;
-        var extra = reglas === 'integral' ? credito : 0;
-        var rq = requisito(reglas, edad, y);
+        var reglas = reglasPension(esc.id, y), extra = credito(d, reglas);
+        var rq = requisito(esc.id, edad, y);
         req.push(rq === null ? null : +((rq - extra) / 12).toFixed(2));
         if (rq === null || meses + extra < rq) { pen.push(null); return; }
-        pen.push(Math.round(calcula(esc, { anio: y, edad: edad, meses: meses, req: rq, extra: extra, reglas: reglas }, d, adquirido).p.monto));
+        pen.push(Math.round(calcula(esc, { anio: y, edad: edad, meses: meses, req: rq, extra: extra, reglas: reglas }, d).p.monto));
       });
       return { esc: esc, req: req, pen: pen };
     });
     return { edades: edades, propios: propios, series: series };
   }
-  function calcula(esc, r, d, adquirido) {
+  function calcula(esc, r, d) {
     var anios = (r.meses + r.extra) / 12, p;
     if (r.reglas === 'actual') p = pensionActual(d.sueldo, anios, r.anio);
     else if (r.reglas === 'integral') p = pensionIntegral(d.sueldo, anios, r.edad, r.anio);
     else if (r.reglas === 'urgente') p = pensionUrgente(d.sueldo, anios, r.edad, r.anio);
     else p = pensionComision(d.sueldo, anios, r.edad, r.anio, d.sexo, Math.max(0, r.anio - REF));
-    return { esc: esc, ok: true, r: r, p: p, adquirido: adquirido !== null && esc.id !== 'actual' };
+    return { esc: esc, ok: true, r: r, p: p };
   }
 
   // ---------- interfaz ----------
@@ -199,14 +174,13 @@
     hijos: ['¿Por qué le preguntamos por sus hijos?', '<p>La <b>reforma integral</b> propone reconocer a las madres <b>6 meses de aportes por cada hijo</b> nacido vivo o adoptado, hasta un máximo de 18 meses (3 hijos).</p><p>Esto ayuda a las mujeres que dejaron de trabajar un tiempo para cuidar a sus hijos. Solo cuenta en esa propuesta.</p>'],
     actual: ['Reglas actuales', '<p>Son las reglas vigentes hoy. Usted puede jubilarse si cumple una de estas condiciones:</p><ul><li>60 años de edad y 30 años de aportes.</li><li>65 años de edad y 15 años de aportes.</li><li>70 años de edad y 10 años de aportes.</li><li>Cualquier edad con 40 años de aportes.</li></ul><p>La pensión es un porcentaje del promedio de sus <b>5 mejores años de sueldo</b>: más años de aporte, mayor porcentaje.</p><p>El estudio del IESS muestra que, con estas reglas, el dinero del fondo de pensiones se acabaría en pocos años.</p>'],
     integral: ['Reforma integral', '<p>Es la propuesta principal del IESS para que el fondo de pensiones alcance para pagar a los jubilados de hoy y de mañana.</p><ul><li><b>Más años de aportes:</b> desde 2028 se pediría un poco más de tiempo cada año (1 mes, luego 2, luego 3… hasta 10 meses más por año), porque hoy las personas viven más años y cobran la pensión por más tiempo.</li><li><b>Pensión:</b> entre la mitad (50 %) y el 85 % de su sueldo promedio. Es mayor si aportó más años o se jubila a mayor edad.</li><li><b>Madres:</b> 6 meses de aportes extra por cada hijo, hasta 18 meses.</li></ul>'],
-    urgente: ['Reforma urgente', '<p>Es una propuesta más corta del IESS para dar alivio inmediato al fondo de pensiones, mientras se discute una reforma completa.</p><ul><li>También pediría más años de aportes, pero <b>menos</b> que la reforma integral.</li><li>La pensión estaría entre el 50 % y el 85 % de su sueldo promedio.</li></ul><p><b>Aviso:</b> el estudio no publica la tabla exacta de años de aportes de esta propuesta, por eso este resultado es una aproximación (aparece marcado como "aprox.").</p>'],
-    comision: ['Propuesta de la Comisión', '<p>En 2023, el Gobierno pidió a un grupo de 7 expertos independientes que propusiera cómo reformar las pensiones. El IESS calculó en su estudio qué pasaría con esa propuesta.</p><ul><li><b>Edad mínima:</b> 60 años, igual que hoy.</li><li><b>Años de aporte:</b> suben poco a poco hasta 2038 (por ejemplo, 35 años de aportes a los 60, o 25 años a los 65).</li><li><b>Pensión:</b> una parte fija igual para todos (la mitad del sueldo básico) más una parte según lo que usted aportó.</li><li>Quien ya aportaba con las reglas actuales recibe una mezcla de las dos formas de cálculo.</li></ul>'],
+    urgente: ['Reforma urgente', '<p>Es una propuesta más corta del IESS para dar alivio inmediato al fondo de pensiones, mientras se discute una reforma completa.</p><ul><li>También pediría más años de aportes, pero <b>menos</b> que la reforma integral.</li><li>La pensión estaría entre el 50 % y el 85 % de su sueldo promedio.</li></ul>'],
+    comision: ['Propuesta de la Comisión', '<p>En 2023, el Gobierno pidió a un grupo de 7 expertos independientes que propusiera cómo reformar las pensiones. El IESS calculó en su estudio qué pasaría con esa propuesta.</p><ul><li><b>Edad:</b> desde los 60 años, igual que hoy (o antes, con 40 años de aportes).</li><li><b>Años de aporte:</b> suben poco a poco hasta 2038 (por ejemplo, 35 años de aportes a los 60, o 25 años a los 65).</li><li><b>Pensión:</b> una parte fija igual para todos (la mitad del sueldo básico) más una parte según lo que usted aportó.</li><li>Quien ya aportaba con las reglas actuales recibe una mezcla de las dos formas de cálculo.</li></ul>'],
     edad: ['Edad de jubilación', '<p>Es la edad que tendría cuando cumpla los requisitos y pueda dejar de trabajar para cobrar su pensión, si sigue aportando todos los meses desde hoy.</p>'],
     requeridos: ['Años de aporte que se piden', '<p>Es el tiempo mínimo de aportes que la regla exige para jubilarse <b>a esa edad y en ese año</b>.</p><p>Con las reformas, este tiempo cambia según su edad: en general, mientras más joven se jubile, más años de aportes se piden.</p>'],
     suyos: ['Sus años de aporte', '<p>Es el tiempo que usted habría aportado al IESS hasta el momento de jubilarse: lo que lleva hoy más lo que aportaría desde ahora.</p><p>Debe ser igual o mayor que los años que se piden.</p>'],
     pension: ['Pensión al mes', '<p>Es el dinero que recibiría cada mes cuando se jubile.</p><ul><li>Está en <b>dólares de hoy</b>: es decir, cuánto podría comprar con esa pensión a los precios de 2026. Así puede compararla con su sueldo actual.</li><li>Además de las 12 pensiones, cada año se pagan la <b>décima tercera</b> (una pensión más en diciembre) y la <b>décima cuarta</b> (un sueldo básico más).</li></ul>'],
     porcentaje: ['¿Qué parte de su sueldo recibiría?', '<p>Compara la pensión con su sueldo de hoy. Por ejemplo, 70 % significa que de cada USD 100 que gana hoy, recibiría USD 70 al mes como jubilado.</p>'],
-    adquirido: ['Derecho adquirido', '<p>Si usted ya cumple los requisitos de las reglas actuales <b>antes de que empiece una reforma</b> (2028), conserva el derecho a jubilarse con esas reglas aunque se jubile después.</p>'],
     minima: ['Pensión mínima y máxima', '<p>Ninguna pensión puede ser menor que un valor mínimo ni mayor que un valor máximo. Si el cálculo da un valor muy bajo, se paga el mínimo; si da uno muy alto, se paga el máximo.</p>'],
     transicion: ['Mezcla de reglas (transición)', '<p>En la propuesta de la Comisión, los años que usted aportó antes de 2028 se pagan con las reglas actuales y los años que aporte después, con las nuevas. Su pensión es una mezcla de las dos, según cuántos años aportó en cada etapa.</p>']
   };
@@ -234,7 +208,6 @@
         if (Math.abs(dp) >= 1) partes.push(usd(Math.abs(dp)) + dif(dp, ' más', ' menos') + ' al mes');
         comp = '<span class="sim-comp ' + (dy > 0 || dp < 0 ? 'peor' : 'mejor') + '">' + (partes.length ? partes.join('<br>') : 'Igual') + '</span>';
       }
-      if (x.adquirido) notas.push('Como cumple las reglas actuales antes de ' + REF + ', las conserva ' + info('adquirido', 'derecho adquirido'));
       if (r.extra) notas.push('Incluye ' + r.extra + ' meses de aportes extra por sus hijos.');
       if (r.primero && r.primero.anio < r.anio) notas.push('Podría jubilarse antes: desde ' + r.primero.anio + ', a los ' + r.primero.edad + ' años.');
       if (x.p.tope) notas.push('Recibe la pensión ' + x.p.tope + ' ' + info('minima', 'pensión mínima y máxima'));

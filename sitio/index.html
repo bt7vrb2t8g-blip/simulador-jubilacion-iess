@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/simulador.css?v=5">
+<link rel="stylesheet" href="css/simulador.css?v=6">
 </head>
 <body>
 <header class="topbar">
@@ -75,25 +75,27 @@
       <div class="card"><h3><span class="esc-dot" style="background:var(--s-reforma_urgente)"></span>Reforma urgente <button type="button" class="info" data-term="urgente" aria-label="Más información sobre la reforma urgente">?</button></h3>
         <p>Es una propuesta más corta para dar alivio inmediato al fondo. También pediría más años de aportes, pero menos que la reforma integral.</p></div>
       <div class="card"><h3><span class="esc-dot" style="background:var(--s-reforma_comision)"></span>Propuesta de la Comisión <button type="button" class="info" data-term="comision" aria-label="Más información sobre la propuesta de la Comisión">?</button></h3>
-        <p>La preparó en 2023 un grupo de expertos independientes. Mantiene la edad mínima de 60 años, sube poco a poco los años de aporte y paga una pensión básica más una parte según lo aportado.</p></div>
+        <p>La preparó en 2023 un grupo de expertos independientes. Mantiene la jubilación desde los 60 años, sube poco a poco los años de aporte y paga una pensión básica más una parte según lo aportado.</p></div>
     </div>
 
     <details class="card sim-detalles">
       <summary>Ver cómo se hizo el cálculo (para quienes quieren el detalle técnico)</summary>
       <div class="sim-detalles-c">
-        <h3>Reglas actuales</h3>
-        <p>Pensión = promedio de los 5 mejores años de sueldo × un porcentaje que sube con los años de aporte (43,75 % con 5 años, 75 % con 30, 100 % con 40). Hay pensiones mínimas y máximas según el sueldo básico y los años de aporte. Fuente: estudio actuarial IVM 2024, tablas 3.7 y 3.15 (p. 82 y 86).</p>
-        <h3>Reforma integral</h3>
-        <p>Los años de aporte requeridos suben desde 2028 (1 mes el primer año, 2 el segundo… hasta 10 meses por año) hasta que el tiempo de aporte sea 1,6 veces los años que, en promedio, se cobra la pensión. La pensión se calcula sobre el sueldo incluyendo décimos, con un porcentaje entre 50 % y 85 % que sube con los años de aporte y la edad, y baja con el sueldo y con el envejecimiento del país. Mínimo de 15 % o 25 % y máximo de 250 % de la canasta básica. A las madres se les suman 6 meses por hijo, hasta 18. Fuente: tabla 10.2 (p. 432) y medidas 10.3.3 a 10.3.7 (p. 437 a 454); población de Ecuador: ONU, World Population Prospects 2024.</p>
-        <h3>Reforma urgente</h3>
-        <p>Usa un coeficiente de 1,20 en lugar de 1,60. El estudio no publica su tabla de requisitos por edad y año, así que el simulador la aproxima: el aumento de años de aporte es el 75 % del de la reforma integral. La pensión se calcula sobre el sueldo con décimos, con un porcentaje entre 50 % y 85 % según años de aporte y edad; se mantienen las pensiones mínimas y máximas actuales. Fuente: medidas 10.4.1 a 10.4.4 (p. 512 a 520).</p>
-        <h3>Propuesta de la Comisión</h3>
-        <p>Años de aporte por edad hasta 2038 (tabla 10.58, p. 542). Pensión = medio sueldo básico de 2028 + hasta 60 % del sueldo según los años de aporte frente a los años esperados de cobro (distintos para hombres y mujeres). Máximo de USD 2.500 de 2028. Quien ya aportaba combina las reglas actuales y las nuevas según los años en cada una. Fuente: p. 542 a 544.</p>
+        <h3>Edad de jubilación y años de aporte</h3>
+        <p>Para cada propuesta se usa la tabla de imposiciones (meses de aporte) requeridas por edad, de 55 a 99 años, y por año, de 2024 a 2099, elaborada por la Dirección Actuarial, de Investigación y Estadística (DAIE). Desde la edad actual (o desde los 55 años) se suman 12 imposiciones por año hasta alcanzar lo que pide la tabla. Ese momento es el año y la edad de jubilación. Una celda vacía significa que a esa edad y en ese año ya no es posible jubilarse con esa propuesta.</p>
+        <h3>Pensión con las reglas actuales</h3>
+        <p>Promedio de los 5 mejores años de sueldo × un porcentaje que sube con los años de aporte (43,75 % con 5 años, 75 % con 30, 100 % con 40). Hay pensiones mínimas y máximas según el sueldo básico y los años de aporte. Fuente: estudio actuarial IVM 2024, tabla 3.15 (p. 86).</p>
+        <h3>Pensión con la reforma integral</h3>
+        <p>Sueldo incluyendo décimos × un porcentaje entre 50 % y 85 % que sube con los años de aporte y la edad, y baja con el sueldo y con el envejecimiento del país. Mínimo de 15 % o 25 % y máximo de 250 % de la canasta básica. A las madres se les suman 6 meses de aportes por hijo, hasta 18. Fuente: medidas 10.3.3 a 10.3.7 (p. 437 a 454); población de Ecuador: ONU, World Population Prospects 2024.</p>
+        <h3>Pensión con la reforma urgente</h3>
+        <p>Sueldo incluyendo décimos × un porcentaje entre 50 % y 85 % según años de aporte y edad; se mantienen las pensiones mínimas y máximas actuales. Fuente: medidas 10.4.3 y 10.4.4 (p. 517 a 520).</p>
+        <h3>Pensión con la propuesta de la Comisión</h3>
+        <p>Medio sueldo básico de 2028 + hasta 60 % del sueldo según los años de aporte frente a los años esperados de cobro (distintos para hombres y mujeres). Máximo de USD 2.500 de 2028. Quien ya aportaba combina las reglas actuales y las nuevas según los años en cada una. Fuente: p. 542 a 544.</p>
         <h3>Supuestos</h3>
         <ul>
           <li>Montos en dólares de 2026, sin inflación futura (inflación de 1,55 % y crecimiento del sueldo básico de 2,43 %, hipótesis del estudio, p. 51).</li>
           <li>Aporta todos los meses desde hoy hasta jubilarse y su sueldo se mantiene igual en poder de compra.</li>
-          <li>Si cumple las reglas actuales antes de 2028, las conserva en todas las propuestas.</li>
+          <li>Las reglas de cálculo de la pensión de cada reforma se aplican desde 2028.</li>
           <li>Los años esperados de cobro por edad se estiman con los valores a los 60, 65 y 70 años publicados en el estudio (p. 429 y 59).</li>
           <li>No incluye jubilaciones especiales, por discapacidad o invalidez, ni la suma de aportes de otros sistemas.</li>
         </ul>
@@ -104,7 +106,7 @@
 </div>
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
 <script src="js/vendor/echarts.min.js" defer></script>
-<script src="data/simulador.js?v=1" defer></script>
-<script src="js/simulador.js?v=5" defer></script>
+<script src="data/simulador.js?v=2" defer></script>
+<script src="js/simulador.js?v=6" defer></script>
 </body>
 </html>
