@@ -345,7 +345,7 @@
         axisLine: { lineStyle: { color: '#b8c2d1' } }, axisTick: { show: false }, axisLabel: { color: TXT2, fontFamily: FONT, interval: function (i, v) { return +v % 5 === 0; } } },
       yAxis: { type: 'value', name: yNombre, nameTextStyle: { color: TXT2, fontFamily: FONT, align: 'left' }, splitLine: { lineStyle: { color: GRID } },
         axisLabel: { color: TXT2, fontFamily: FONT, formatter: yFmt } },
-      tooltip: { trigger: 'axis', confine: true, backgroundColor: '#fff', borderColor: '#dde3ec', textStyle: { color: TXT, fontFamily: FONT, fontSize: 13 },
+      tooltip: { trigger: 'axis', confine: true, extraCssText: 'max-width:300px;white-space:normal;', backgroundColor: '#fff', borderColor: '#dde3ec', textStyle: { color: TXT, fontFamily: FONT, fontSize: 13 },
         axisPointer: { type: 'line', lineStyle: { color: '#8a94a6', type: 'dashed' } } },
       animationDuration: 500, animationDurationUpdate: 400
     };
@@ -426,7 +426,7 @@
     c.setOption({
       animationDurationUpdate: 450,
       grid: { left: ang ? 16 : 8, right: ang ? 12 : 24, top: ang ? 24 : 30, bottom: 44, containLabel: true },
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: '#fff', borderColor: GRID, textStyle: { color: TXT, fontFamily: FONT },
+      tooltip: { trigger: 'axis', confine: true, extraCssText: 'max-width:300px;white-space:normal;', axisPointer: { type: 'shadow' }, backgroundColor: '#fff', borderColor: GRID, textStyle: { color: TXT, fontFamily: FONT },
         formatter: function (ps) {
           var p = ps.find(function (q) { return q.data && q.data.xi !== undefined; }); if (!p) return ps[0].name + '<br>No alcanzaría a jubilarse';
           var x = res[p.data.xi], cobra = ps.find(function (q) { return q.seriesName === 'Cobrando'; }).data.cobra;
