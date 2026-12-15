@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/simulador.css?v=11">
+<link rel="stylesheet" href="css/simulador.css?v=12">
 </head>
 <body>
 <header class="topbar">
@@ -19,17 +19,8 @@
   <span class="corte">Corte al 31-dic-2024</span>
 </header>
 <div class="tricolor"><i></i><i></i><i></i></div>
-<div class="layout">
-  <main id="main" tabindex="-1">
-    <section class="sim-hero">
-      <p class="sim-hero-k">Simulador de jubilación · IESS</p>
-      <h1>¿Cuándo podría jubilarse y cuánto recibiría?</h1>
-      <p class="sim-hero-l">El IESS está analizando cambios en las reglas para jubilarse. Ingrese algunos datos y vea cómo le afectaría cada propuesta: a qué edad podría jubilarse y cuánto recibiría al mes.</p>
-      <ul class="sim-hero-f"><li><b>1.</b> Ingrese sus datos</li><li><b>2.</b> Vea su resultado al instante</li><li><b>3.</b> Compare las propuestas</li></ul>
-    </section>
-    <div class="aviso sim-aviso" role="note"><b>Es solo un cálculo aproximado.</b> No es el valor oficial que le dará el IESS y no le da ningún derecho. Las propuestas todavía se están analizando y pueden cambiar. <button type="button" class="info-txt" data-term="referencial">¿Por qué es aproximado?</button></div>
-
-    <div class="sim-layout">
+<div class="layout sim-app">
+  <aside class="sim-side" aria-label="Sus datos">
     <form id="form-sim" class="card sim-form" novalidate>
       <h2 class="sim-sec"><span class="paso">1</span> Sus datos</h2>
       <div class="sim-campos">
@@ -55,6 +46,17 @@
           <select id="hijos"><option value="0">Ninguno</option><option value="1">1</option><option value="2">2</option><option value="3">3 o más</option></select></div>
       </div>
     </form>
+  </aside>
+  <main id="main" tabindex="-1">
+    <section class="sim-hero">
+      <p class="sim-hero-k">Simulador de jubilación · IESS</p>
+      <h1>¿Cuándo podría jubilarse y cuánto recibiría?</h1>
+      <p class="sim-hero-l">El IESS está analizando cambios en las reglas para jubilarse. Ingrese algunos datos y vea cómo le afectaría cada propuesta: a qué edad podría jubilarse y cuánto recibiría al mes.</p>
+      <ul class="sim-hero-f"><li><b>1.</b> Ingrese sus datos</li><li><b>2.</b> Vea su resultado al instante</li><li><b>3.</b> Compare las propuestas</li></ul>
+    </section>
+    <div class="aviso sim-aviso" role="note"><b>Es solo un cálculo aproximado.</b> No es el valor oficial que le dará el IESS y no le da ningún derecho. Las propuestas todavía se están analizando y pueden cambiar. <button type="button" class="info-txt" data-term="referencial">¿Por qué es aproximado?</button></div>
+
+    <div class="sim-layout">
     <button type="button" id="ir-resultado" class="sim-ir">Ver mi resultado ↓</button>
 
     <div class="sim-der">
@@ -113,12 +115,12 @@
         </ul>
       </div>
     </details>
-  </main>
   <footer class="pie-daie"><div class="pie-dir">Dirección Actuarial, de Investigación y Estadística — IESS</div><div class="pie-sub"><span>Subdirección Nacional Actuarial</span><span>Subdirección Nacional de Estadística, Investigación y Ciencia de Datos</span></div></footer>
+  </main>
 </div>
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
 <script src="js/vendor/echarts.min.js" defer></script>
 <script src="data/simulador.js?v=2" defer></script>
-<script src="js/simulador.js?v=11" defer></script>
+<script src="js/simulador.js?v=12" defer></script>
 </body>
 </html>

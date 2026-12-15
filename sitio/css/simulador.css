@@ -328,3 +328,43 @@ main{padding-top:0}
   .sim-ir.oculto{opacity:0;pointer-events:none}
 }
 #resultado{scroll-margin-top:78px}
+
+/* v12: barra lateral azul con los datos */
+.layout.sim-app{display:flex;align-items:stretch;min-height:calc(100vh - 66px)}
+.sim-app main{flex:1;min-width:0;margin:0 auto;max-width:1120px}
+.sim-layout{display:block}
+.sim-side{width:320px;flex:none;background:linear-gradient(180deg,#233351 0%,#1c2a45 100%);color:#fff}
+.sim-side .sim-form{position:sticky;top:70px;max-height:calc(100vh - 70px);overflow:auto;background:transparent;border:0;border-radius:0;box-shadow:none;padding:26px 24px 30px;scrollbar-width:thin;scrollbar-color:#40578a transparent}
+.sim-side .sim-sec{background:transparent;border-bottom:1px solid rgba(255,255,255,.14);color:#fff;margin:-26px -24px 20px!important;padding:20px 24px 16px;text-transform:uppercase;letter-spacing:.06em;font-size:14px!important}
+.sim-side .sim-sec .paso{background:#9fd8f4;color:#233351}
+.sim-side .sim-campos{display:grid;grid-template-columns:1fr;gap:20px}
+.sim-side .sim-campo > label,.sim-side .sim-campo legend{color:#9fd8f4;font-size:13px}
+.sim-side .sim-campo small{color:#b7c3d8}
+.sim-side .sim-campo small b{color:#fff}
+.sim-side .sim-campo input[type=number],.sim-side .sim-campo select{background:#2f4370;border-color:#40578a;color:#fff}
+.sim-side .sim-campo select option{color:#1d2433;background:#fff}
+.sim-side .sim-radios label{background:#2f4370;border-color:#40578a;color:#dbe3f0}
+.sim-side .sim-radios label:has(input:checked){background:#fff;border-color:#fff;color:#233351}
+.sim-side input[type=range]{background:linear-gradient(90deg,#9fd8f4 var(--p,50%),#40578a var(--p,50%))}
+.sim-side input[type=range]::-webkit-slider-thumb{border-color:#9fd8f4;background:#233351}
+.sim-side input[type=range]::-moz-range-thumb{border-color:#9fd8f4;background:#233351}
+.sim-side .info{background:transparent;border-color:#9fd8f4;color:#9fd8f4}
+.sim-side .sim-campo input:focus-visible,.sim-side .sim-campo select:focus-visible{outline:2px solid #9fd8f4;border-color:#9fd8f4}
+.sim-app .sim-hero{margin-top:24px}
+@media (max-width:960px){
+  .layout.sim-app{display:block}
+  .sim-side{width:auto}
+  .sim-side .sim-form{position:static;max-height:none;padding:22px 18px 26px}
+  .sim-side .sim-sec{margin:-22px -18px 18px!important;padding:16px 18px}
+  .sim-app main{padding-top:4px}
+
+}
+@media (max-width:960px){
+  .layout.sim-app{display:flex;flex-direction:column}
+  .sim-app main{display:contents}
+  .sim-app main > *{margin-left:14px!important;margin-right:14px!important}
+  .sim-app .sim-hero{order:-2;margin-top:16px}
+  .sim-app .sim-aviso{order:-1}
+  .sim-app .sim-side{margin-bottom:18px}
+  .sim-app .pie-daie{margin-bottom:24px}
+}
