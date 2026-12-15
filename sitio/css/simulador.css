@@ -201,3 +201,8 @@ main{padding-top:30px}
   .sim-tabla td.num .sim-sub{display:block}
 }
 .sim-campo > label{flex-wrap:nowrap;align-items:flex-start}.sim-campo > label .info{margin-top:1px}
+
+.sim-supuestos{margin-top:14px;padding:12px 14px;border-radius:10px;background:#f4f6f9;border-left:4px solid #257de0;font-size:13.5px;color:var(--texto-2);line-height:1.5}
+.sim-supuestos strong{display:block;color:var(--texto-1,#1a1a1a);margin-bottom:4px}
+.sim-supuestos ul{margin:0;padding-left:18px}
+.sim-supuestos li{margin:3px 0}

@@ -223,7 +223,12 @@
       '<div class="tabla-scroll"><table class="datos sim-tabla"><thead><tr>' +
       '<th>Propuesta</th><th class="num">' + th('Edad de jubilación', 'edad') + '</th><th class="num">' + th('Años de aporte que se piden', 'requeridos') + '</th><th class="num">' + th('Pensión al mes', 'pension') + '</th>' +
       '</tr></thead><tbody>' + filas + '</tbody></table></div>' +
-      '<p class="sim-nota-pie">Valores en dólares de hoy, si aporta todos los meses hasta jubilarse. Las etiquetas de color comparan cada propuesta con las reglas actuales.</p></div>';
+      '<p class="sim-nota-pie">Las etiquetas de color comparan cada propuesta con las reglas actuales.</p>' +
+      '<div class="sim-supuestos"><strong>Supuestos del cálculo</strong><ul>' +
+      '<li>Usted aporta todos los meses, sin interrupciones, desde hoy hasta jubilarse (12 aportes por año). Si deja de aportar un tiempo, se jubilaría más tarde.</li>' +
+      '<li>La edad se cuenta en años cumplidos a diciembre de 2026.</li>' +
+      '<li>Los valores de pensión son referenciales y están en dólares de hoy.</li>' +
+      '</ul></div></div>';
     out.querySelectorAll('tr[data-esc]').forEach(function (tr) {
       tr.addEventListener('click', function (e) { if (!e.target.closest('[data-term]')) resalta(tr.dataset.esc); });
       tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resalta(tr.dataset.esc); } });
