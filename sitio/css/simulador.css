@@ -486,3 +486,22 @@ main{padding-top:0}
 .sim-vs-no{margin:0;font-size:14px;color:var(--texto-2)}
 @media (max-width:760px){.sim-vs-f{grid-template-columns:1fr;gap:8px}.sim-vs-f .sim-delta{justify-self:start}.sim-vs-l{grid-template-columns:64px minmax(0,1fr) 84px}}
 @media (prefers-reduced-motion:reduce){.sim-vs-t i{transition:none}}
+/* v22: punto 2 en tarjetas */
+.sim-k4{display:grid;grid-template-columns:1.12fr repeat(3,minmax(0,1fr));gap:12px}
+.sim-k{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;padding:16px 18px 18px;background:#fff;border:1px solid #e2e7ef;border-top:5px solid var(--c);border-radius:10px;transition:box-shadow .18s,opacity .18s,transform .18s}
+.sim-k:hover{box-shadow:0 6px 16px rgba(23,35,58,.1);transform:translateY(-2px)}
+.sim-k:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.sim-k.hoy{background:#233351;border-color:#233351;color:#fff}
+.sim-k-h{font:700 14px/1.3 Montserrat,system-ui,sans-serif;color:var(--iess-navy);margin-bottom:12px;min-height:18px}
+.sim-k.hoy .sim-k-h{color:#9fd8f4}
+.sim-k-l{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-2)}
+.sim-k.hoy .sim-k-l{color:#c9d4e6}
+.sim-k-v{font:700 26px/1.2 Montserrat,system-ui,sans-serif;color:var(--iess-navy);margin:2px 0 12px;white-space:nowrap}
+.sim-k.hoy .sim-k-v{color:#fff}
+.sim-k-s{font-size:13px;color:#c9d4e6;margin-top:auto}
+.sim-k-d{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.sim-k-no{font-size:13px;color:var(--texto-2)}
+.sim-k.activa{box-shadow:0 0 0 2px var(--c),0 6px 16px rgba(23,35,58,.1)}
+.sim-k4.con-activa .sim-k:not(.activa):not(.hoy){opacity:.55}
+@media (max-width:1250px) and (min-width:961px),(max-width:760px){.sim-k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.sim-k-v{font-size:22px}.sim-k{padding:14px}}
