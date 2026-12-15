@@ -194,7 +194,28 @@
   var info = function (term, txt) { return '<button type="button" class="info" data-term="' + term + '" aria-label="Más información: ' + txt + '">?</button>'; };
   var dif = function (v, unidadMas, unidadMenos) { return v > 0 ? unidadMas : unidadMenos; };
 
-  var PREV = {};
+  var PREV = {}, VS = 'integral', VS_DATA = null;
+  function pintaVS() {
+    var box = $('sim-vs'); if (!box || !VS_DATA) return;
+    var d = VS_DATA.d, res = VS_DATA.res, b0 = res[0], x = res.find(function (r) { return r.esc.id === VS; }) || res[1];
+    document.querySelectorAll('.sim-segb').forEach(function (bt) { var on = bt.dataset.vs === x.esc.id; bt.classList.toggle('on', on); bt.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (!x.ok) { box.innerHTML = '<p class="sim-vs-no">Con la ' + x.esc.nombre.toLowerCase() + ' no alcanzaría a jubilarse antes de los ' + EDAD_MAX + ' años.</p>'; return; }
+    var ev = S.ev[d.sexo] || S.ev.T, cb = function (r) { return Math.round(ev[clamp(r.r.edad, 40, 100)]); };
+    var fila = function (etq, v0, v1, fmt, menosEsMejor, unidad) {
+      var mx = Math.max(v0, v1) || 1, dv = v1 - v0;
+      var cls = dv === 0 ? 'igual' : ((dv > 0) === menosEsMejor ? 'peor' : 'mejor');
+      var txt = dv === 0 ? 'igual' : (dv > 0 ? '+' : '−') + fmt(Math.abs(dv)) + (unidad || '');
+      return '<div class="sim-vs-f"><div class="sim-vs-e">' + etq + '</div><div class="sim-vs-b">' +
+        '<div class="sim-vs-l"><span class="sim-vs-n">Hoy</span><span class="sim-vs-t"><i style="--c:#257de0" data-w="' + (v0 / mx * 100) + '"></i></span><b>' + fmt(v0) + (unidad || '') + '</b></div>' +
+        '<div class="sim-vs-l"><span class="sim-vs-n">Propuesta</span><span class="sim-vs-t"><i style="--c:' + x.esc.hex + '" data-w="' + (v1 / mx * 100) + '"></i></span><b>' + fmt(v1) + (unidad || '') + '</b></div>' +
+        '</div><span class="sim-delta ' + cls + '">' + txt + '</span></div>';
+    };
+    var n = function (v) { return String(Math.round(v)); };
+    box.innerHTML = fila('Edad de jubilación', b0.r.edad, x.r.edad, n, true, ' años') +
+      fila('Pensión al mes', Math.round(b0.p.monto), Math.round(x.p.monto), usd, false) +
+      fila('Años cobrando pensión (aprox.)', cb(b0), cb(x), n, false, ' años');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { box.querySelectorAll('i[data-w]').forEach(function (i) { i.style.width = i.dataset.w + '%'; }); }); });
+  }
   function anima(raiz) {
     var red = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     raiz.querySelectorAll('.sim-anima').forEach(function (el) {
@@ -270,16 +291,12 @@
     }).join('') + '</div>';
     var resumen = '';
     if (base.ok) {
-      var frases = res.slice(1).map(function (x) {
-        if (!x.ok) return '<li><span class="esc-dot" style="background:' + x.esc.color + '"></span><span><b>' + x.esc.nombre + ':</b> no alcanzaría a jubilarse</span></li>';
-        var dy = x.r.edad - base.r.edad, dp = Math.round(x.p.monto - base.p.monto);
-        var tEdad = dy === 0 ? 'misma edad' : Math.abs(dy) + (Math.abs(dy) === 1 ? ' año ' : ' años ') + (dy > 0 ? 'más tarde' : 'antes');
-        var tPen = Math.abs(dp) < 1 ? 'misma pensión' : usd(Math.abs(dp)) + (dp < 0 ? ' menos' : ' más') + ' al mes';
-        return '<li><span class="esc-dot" style="background:' + x.esc.color + '"></span><span><b>' + x.esc.nombre + ':</b> ' + tEdad + ' · ' + tPen + '</span></li>';
-      }).join('');
-      resumen = '<div class="sim-resumen sim-resumen-in"><p class="sim-resumen-p">Hoy podría jubilarse a los <b>' + base.r.edad + ' años</b> (' + base.r.anio + ') con <b>' + usd(base.p.monto) + ' al mes</b>.</p>' +
-        '<p class="sim-resumen-s">Con cada propuesta:</p><ul>' + frases + '</ul></div>';
+      resumen = '<p class="sim-resumen-p">Hoy podría jubilarse a los <b>' + base.r.edad + ' años</b> (' + base.r.anio + ') con <b>' + usd(base.p.monto) + ' al mes</b>.</p>' +
+        '<div class="sim-seg" role="group" aria-label="Compare con una propuesta"><span class="sim-seg-t">Compare con:</span>' +
+        res.slice(1).map(function (x) { return '<button type="button" class="sim-segb" data-vs="' + x.esc.id + '" style="--c:' + x.esc.hex + '" aria-pressed="false"><span class="esc-dot" style="background:' + x.esc.color + '"></span>' + x.esc.nombre + '</button>'; }).join('') +
+        '</div><div id="sim-vs" class="sim-vs"></div>';
     }
+    VS_DATA = { d: d, res: res };
     var pedido = d.desde && d.desde > BASE ? ' (desde ' + d.desde + ')' : '';
     out.innerHTML = '<div class="card sim-res-card"><h2 class="sim-sec"><span class="paso">2</span> Su resultado en resumen' + pedido + '</h2>' + (resumen || '') + '</div>' +
       '<div class="card sim-res-card"><h2 class="sim-sec"><span class="paso">3</span> Comparación por propuesta</h2>' +
@@ -287,6 +304,7 @@
       '</div>' +
       '<p class="sim-supuestos"><strong>Supuestos:</strong> aporta todos los meses hasta jubilarse; edad a diciembre de 2026; valores referenciales en dólares de hoy.</p>';
     anima(out);
+    pintaVS();
     dibuja(d, res);
     if (ACTIVO) resalta(ACTIVO, true);
   }
@@ -448,6 +466,7 @@
     });
     $('resultado').addEventListener('click', function (e) {
       if (e.target.closest('[data-term]')) return;
+      var sb = e.target.closest('.sim-segb'); if (sb) { VS = sb.dataset.vs; pintaVS(); resalta(VS, true); return; }
       var c = e.target.closest('.sim-cmp [data-esc], .sim-mv[data-esc]'); if (c) resalta(c.dataset.esc);
     });
     var ir = $('ir-resultado');
