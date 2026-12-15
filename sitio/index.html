@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/simulador.css?v=19">
+<link rel="stylesheet" href="css/simulador.css?v=20">
 </head>
 <body>
 <header class="topbar">
@@ -58,28 +58,26 @@
 
     <div class="sim-der">
       <div id="resultado" class="sim-res" aria-live="polite"></div>
-      <section class="card sim-graf sim-tabs-card" aria-label="Gráficos">
+      <section class="card sim-graf sim-graf2" aria-label="Gráficos">
         <h2 class="sim-sec"><span class="paso">4</span> Gráficos</h2>
-        <div class="sim-tabs" role="tablist">
-          <button type="button" role="tab" class="sim-tab" aria-selected="true" data-tab="t-vida">Su línea de tiempo</button>
-          <button type="button" role="tab" class="sim-tab" aria-selected="false" data-tab="t-pension">Pensión según la edad</button>
-        </div>
-        <div class="sim-panel" id="t-vida" role="tabpanel">
-          <h3>Años aportando y años cobrando pensión</h3>
-          <p class="gsub">Claro: años aportando. Oscuro: años cobrando pensión (promedio).</p>
-          <div id="g-vida" class="sim-chart" role="img" aria-label="Años de trabajo y de jubilación por propuesta"></div>
-        </div>
-        <div class="sim-panel" id="t-pension" role="tabpanel" hidden>
-          <h3>Pensión según la edad de jubilación</h3>
-          <p class="gsub">El punto marca su resultado.</p>
-          <div id="g-pension" class="sim-chart" role="img" aria-label="Pensión mensual estimada según la edad de jubilación, por propuesta"></div>
+        <div class="sim-g2">
+          <figure class="sim-fig">
+            <h3>Años aportando y cobrando pensión</h3>
+            <div id="g-vida" class="sim-chart" role="img" aria-label="Años de trabajo y de jubilación por propuesta"></div>
+            <p class="sim-gnota" id="nota-vida"></p>
+          </figure>
+          <figure class="sim-fig">
+            <h3>Pensión según la edad de jubilación</h3>
+            <div id="g-pension" class="sim-chart" role="img" aria-label="Pensión mensual estimada según la edad de jubilación, por propuesta"></div>
+            <p class="sim-gnota" id="nota-pension"></p>
+          </figure>
         </div>
       </section>
     </div>
     </div>
 
     <section class="card sim-bloque"><h2 class="sim-sec"><span class="paso">5</span> ¿Qué es cada propuesta?</h2>
-    <div class="grid g2 sim-metodo">
+    <div class="sim-metodo sim-m4">
       <div class="card"><h3><span class="esc-dot" style="background:var(--s-legal)"></span>Reglas actuales <button type="button" class="info" data-term="actual" aria-label="Más información sobre las reglas actuales">?</button></h3>
         <p>Las de hoy: 60 años con 30 de aportes, 65 con 15, 70 con 10 o cualquier edad con 40.</p></div>
       <div class="card"><h3><span class="esc-dot" style="background:var(--s-reforma_integral)"></span>Reforma integral <button type="button" class="info" data-term="integral" aria-label="Más información sobre la reforma integral">?</button></h3>
@@ -120,6 +118,6 @@
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
 <script src="js/vendor/echarts.min.js" defer></script>
 <script src="data/simulador.js?v=2" defer></script>
-<script src="js/simulador.js?v=19" defer></script>
+<script src="js/simulador.js?v=20" defer></script>
 </body>
 </html>

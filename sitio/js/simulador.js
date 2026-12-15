@@ -319,6 +319,14 @@
   var punto = function (c) { return '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + c + ';margin-right:6px"></span>'; };
   function dibuja(d, res) {
     ULT = { d: d, res: res }; dibujaVida();
+    var nv = $('nota-vida'), np = $('nota-pension'), b0 = res[0], ev = S.ev[d.sexo] || S.ev.T;
+    if (nv && b0.ok) {
+      var peor = null;
+      res.slice(1).forEach(function (x) { if (x.ok && (!peor || x.r.edad > peor.r.edad)) peor = x; });
+      var cb = function (x) { return Math.round(ev[clamp(x.r.edad, 40, 100)]); };
+      nv.innerHTML = peor && peor.r.edad > b0.r.edad ? '<b>Nota:</b> con la ' + peor.esc.nombre.toLowerCase().replace('propuesta de la comisión', 'propuesta de la Comisión') + ' aportaría ' + (peor.r.edad - b0.r.edad) + ' años más y cobraría pensión unos ' + (cb(b0) - cb(peor)) + ' años menos que hoy.' : '<b>Nota:</b> la parte clara son años aportando; la oscura, años cobrando pensión.';
+    }
+    if (np) np.innerHTML = '<b>Nota:</b> el punto marca su resultado. Si se jubila más tarde, su pensión sube.';
     var c1 = chart('g-pension'), c2 = chart('g-aportes');
     if (!c1) return;
     var cv = curvas(d), cats = cv.edades.map(String), anioDe = function (e) { return BASE + (e - d.edad); };
@@ -339,6 +347,7 @@
     o1.series.push({ name: 'Su sueldo hoy', type: 'line', data: cv.edades.map(function () { return Math.round(d.sueldo); }), symbol: 'none',
       lineStyle: { width: 1.5, type: 'dashed', color: '#8a94a6' }, itemStyle: { color: '#8a94a6' }, silent: true, blur: { lineStyle: { opacity: 1 } } });
     o1.xAxis.data = cats;
+    if (c1.getWidth() < 600) o1.grid.top = 78;
     c1.setOption(o1, true);
     // 2. sus años de aporte frente a los que pide cada propuesta
     var o2 = ejes('Su edad', 'Años de aporte', function (v) { return v; });
@@ -382,7 +391,7 @@
     var lbl = function (pre) { return { show: true, color: TXT, fontFamily: FONT, fontSize: 12, fontWeight: 600, formatter: function (p) { return p.value >= 3 ? pre(p) : ''; }, fontSize: 12 }; };
     c.setOption({
       animationDurationUpdate: 450,
-      grid: { left: ang ? 16 : 8, right: ang ? 12 : 24, top: ang ? 40 : 30, bottom: 44, containLabel: true },
+      grid: { left: ang ? 16 : 8, right: ang ? 12 : 24, top: ang ? 24 : 30, bottom: 44, containLabel: true },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: '#fff', borderColor: GRID, textStyle: { color: TXT, fontFamily: FONT },
         formatter: function (ps) {
           var p = ps.find(function (q) { return q.data && q.data.xi !== undefined; }); if (!p) return ps[0].name + '<br>No alcanzaría a jubilarse';
@@ -395,8 +404,7 @@
       yAxis: { type: 'category', data: cats, axisTick: { show: false }, axisLine: { show: false },
         axisLabel: ang ? { inside: true, align: 'left', verticalAlign: 'bottom', padding: [0, 0, 19, 2], color: TXT, fontFamily: FONT, fontSize: 12.5, fontWeight: 700 } : { color: TXT, fontFamily: FONT, fontSize: 12.5, fontWeight: 600, width: 130, overflow: 'break' } },
       series: [
-        { name: 'base', type: 'bar', stack: 'v', data: base, itemStyle: { color: 'transparent' }, silent: true, barWidth: ang ? 24 : 30,
-          markLine: { silent: true, symbol: 'none', lineStyle: { color: TXT, type: 'dashed' }, label: { formatter: 'Hoy', color: TXT, fontFamily: FONT, fontWeight: 700 }, data: [{ xAxis: d.edad }] } },
+        { name: 'base', type: 'bar', stack: 'v', data: base, itemStyle: { color: 'transparent' }, silent: true, barWidth: ang ? 24 : 30 },
         { name: 'Aportando', type: 'bar', stack: 'v', data: trab, label: Object.assign(lbl(function (p) { return p.data.xi !== undefined ? 'Aporta ' + p.value + ' años' : 'No alcanza'; }), { color: TXT }) },
         { name: 'Cobrando', type: 'bar', stack: 'v', data: jub, label: Object.assign(lbl(function (p) { return 'Cobra ~' + p.value + ' años'; }), { color: '#fff' }) }
       ]
