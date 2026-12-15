@@ -285,7 +285,7 @@
       '<div class="card sim-res-card"><h2 class="sim-sec"><span class="paso">3</span> Comparación por propuesta</h2>' +
       '<p class="sim-ayuda-t">Toque una propuesta para resaltarla en los gráficos. Los términos subrayados tienen una explicación.</p>' +
       tabla + movil +
-      '<p class="sim-nota-pie">Las diferencias en rojo o verde se calculan frente a las reglas actuales.</p></div>' +
+      '<p class="sim-nota-pie">Las etiquetas de color comparan cada propuesta con las reglas actuales.</p></div>' +
       '<div class="sim-supuestos"><strong>Supuestos del cálculo</strong><ul>' +
       '<li>Usted aporta todos los meses, sin interrupciones, desde hoy hasta jubilarse (12 aportes por año). Si deja de aportar un tiempo, se jubilaría más tarde.</li>' +
       '<li>La edad se cuenta en años cumplidos a diciembre de 2026.</li>' +
