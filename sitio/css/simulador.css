@@ -368,3 +368,14 @@ main{padding-top:0}
   .sim-app .sim-side{margin-bottom:18px}
   .sim-app .pie-daie{margin-bottom:24px}
 }
+/* v13: más contraste en la barra lateral */
+.sim-side .sim-campo > label,.sim-side .sim-campo legend{color:#fff;font-size:14px;font-weight:700}
+.sim-side .sim-campo small{color:#dfe6f2;font-size:12.5px;line-height:1.5}
+.sim-side .sim-campo input[type=number],.sim-side .sim-campo select{background:#fff;border-color:#fff;color:#1d2433;font-weight:600}
+.sim-side .sim-radios label{background:transparent;border:1.5px solid rgba(255,255,255,.6);color:#fff}
+.sim-side .sim-radios label:has(input:checked){background:#fff;border-color:#fff;color:#233351}
+.sim-side input[type=range]{background:linear-gradient(90deg,#fff var(--p,50%),rgba(255,255,255,.25) var(--p,50%))}
+.sim-side input[type=range]::-webkit-slider-thumb{border-color:#fff;background:#53c1ef}
+.sim-side input[type=range]::-moz-range-thumb{border-color:#fff;background:#53c1ef}
+.sim-side .info{background:#fff;border-color:#fff;color:#233351}
+.sim-side .sim-sec{color:#fff}
