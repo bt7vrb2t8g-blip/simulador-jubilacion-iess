@@ -304,10 +304,20 @@
       return h + '</button>';
     }).join('') + '</div>';
     VS_DATA = { d: d, res: res };
+    function general() {
+      if (!base.ok) return '';
+      var ok = res.slice(1).filter(function (x) { return x.ok; });
+      var rango = function (arr, f) { var a = Math.min.apply(null, arr), b = Math.max.apply(null, arr); return a === b ? f(a) : 'entre ' + f(a) + ' y ' + f(b); };
+      var dys = ok.map(function (x) { return x.r.edad - base.r.edad; }), dps = ok.map(function (x) { return Math.round(base.p.monto - x.p.monto); });
+      var tE = Math.max.apply(null, dys) <= 0 ? 'a la misma edad o antes' : (function () { var v = dys.map(function (x) { return Math.max(0, x); }), a = Math.min.apply(null, v), b = Math.max.apply(null, v); return (a === b ? b + (b === 1 ? ' año' : ' años') : 'entre ' + a + ' y ' + b + ' años') + ' más tarde'; })();
+      var tP = Math.max.apply(null, dps) <= 0 ? 'con igual o más pensión' : 'con ' + rango(dps.map(function (v) { return Math.max(0, v); }), usd) + ' menos al mes';
+      return '<div class="sim-gen"><div class="sim-gen-hoy"><span class="sim-gen-l">Con las reglas de hoy</span><span class="sim-gen-v">' + base.r.edad + ' años · ' + usd(base.p.monto) + ' al mes</span><span class="sim-gen-s">se jubilaría en ' + base.r.anio + ', con el ' + Math.round(base.p.monto / d.sueldo * 100) + ' % de su sueldo</span></div>' +
+        '<p class="sim-gen-t">Con las propuestas de reforma se jubilaría <b>' + tE + '</b> y <b>' + tP + '</b>.</p></div>';
+    }
     var pedido = d.desde && d.desde > BASE ? ' (desde ' + d.desde + ')' : '';
     out.innerHTML = ''+
       '<div class="card sim-res-card"><h2 class="sim-sec"><span class="paso">2</span> Su resultado' + pedido + '</h2>' +
-      tabla + movil +
+      general() + tabla + movil +
       '</div>' +
       '<p class="sim-supuestos"><strong>Supuestos:</strong> aporta todos los meses hasta jubilarse; edad a diciembre de 2026; valores referenciales en dólares de hoy.</p>';
     anima(out);

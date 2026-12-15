@@ -520,3 +520,12 @@ main{padding-top:0}
 .sim-k.hoy .sim-k-n{border-top-color:rgba(255,255,255,.15)}
 .sim-k-l{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important}
 @media (max-width:760px){.sim-k4{grid-template-columns:1fr!important}}
+/* v25: resultado general */
+.sim-gen{display:flex;align-items:center;gap:28px;background:#233351;color:#fff;border-radius:10px;padding:20px 24px;margin:0 0 18px}
+.sim-gen-hoy{display:flex;flex-direction:column;gap:3px;padding-right:28px;border-right:1px solid rgba(255,255,255,.2);flex:none}
+.sim-gen-l{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#9fd8f4}
+.sim-gen-v{font:700 26px/1.2 Montserrat,system-ui,sans-serif;white-space:nowrap}
+.sim-gen-s{font-size:13px;color:#c9d4e6}
+.sim-gen-t{margin:0;font-size:16px;line-height:1.55;color:#e6ecf5}
+.sim-gen-t b{color:#fff}
+@media (max-width:760px){.sim-gen{flex-direction:column;align-items:flex-start;gap:14px;padding:18px}.sim-gen-hoy{border-right:0;padding:0 0 14px;border-bottom:1px solid rgba(255,255,255,.2);width:100%}.sim-gen-v{font-size:22px}}
