@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/simulador.css?v=18">
+<link rel="stylesheet" href="css/simulador.css?v=19">
 </head>
 <body>
 <header class="topbar">
@@ -48,10 +48,10 @@
     <section class="sim-hero">
       <p class="sim-hero-k">Simulador de jubilación · IESS</p>
       <h1>¿Cuándo podría jubilarse y cuánto recibiría?</h1>
-      <p class="sim-hero-l">El IESS está analizando cambios en las reglas para jubilarse. Ingrese algunos datos y vea cómo le afectaría cada propuesta: a qué edad podría jubilarse y cuánto recibiría al mes.</p>
-      <ul class="sim-hero-f"><li><b>1.</b> Ingrese sus datos</li><li><b>2.</b> Vea su resultado al instante</li><li><b>3.</b> Compare las propuestas</li></ul>
+      <p class="sim-hero-l">Vea a qué edad podría jubilarse y cuánto recibiría con cada propuesta de reforma.</p>
+      
     </section>
-    <div class="aviso sim-aviso" role="note"><b>Es solo un cálculo aproximado.</b> No es el valor oficial que le dará el IESS y no le da ningún derecho. Las propuestas todavía se están analizando y pueden cambiar. <button type="button" class="info-txt" data-term="referencial">¿Por qué es aproximado?</button></div>
+    <div class="aviso sim-aviso" role="note"><b>Cálculo aproximado.</b> No es un valor oficial del IESS. <button type="button" class="info-txt" data-term="referencial">¿Por qué es aproximado?</button></div>
 
     <div class="sim-layout">
     <button type="button" id="ir-resultado" class="sim-ir">Ver mi resultado ↓</button>
@@ -65,13 +65,13 @@
           <button type="button" role="tab" class="sim-tab" aria-selected="false" data-tab="t-pension">Pensión según la edad</button>
         </div>
         <div class="sim-panel" id="t-vida" role="tabpanel">
-          <h3>¿Cuántos años seguiría trabajando y cuántos cobraría pensión?</h3>
-          <p class="gsub">La parte clara son los años que aún aportaría; la parte oscura, los años que en promedio cobraría su pensión. Pase el cursor o toque una barra para ver el detalle.</p>
+          <h3>Años aportando y años cobrando pensión</h3>
+          <p class="gsub">Claro: años aportando. Oscuro: años cobrando pensión (promedio).</p>
           <div id="g-vida" class="sim-chart" role="img" aria-label="Años de trabajo y de jubilación por propuesta"></div>
         </div>
         <div class="sim-panel" id="t-pension" role="tabpanel" hidden>
-          <h3>¿Cuánto recibiría según la edad a la que se jubile?</h3>
-          <p class="gsub">Cada línea empieza cuando usted ya cumple los requisitos. El punto grande marca su resultado. Toque un nombre para ocultarlo.</p>
+          <h3>Pensión según la edad de jubilación</h3>
+          <p class="gsub">El punto marca su resultado.</p>
           <div id="g-pension" class="sim-chart" role="img" aria-label="Pensión mensual estimada según la edad de jubilación, por propuesta"></div>
         </div>
       </section>
@@ -81,13 +81,13 @@
     <section class="card sim-bloque"><h2 class="sim-sec"><span class="paso">5</span> ¿Qué es cada propuesta?</h2>
     <div class="grid g2 sim-metodo">
       <div class="card"><h3><span class="esc-dot" style="background:var(--s-legal)"></span>Reglas actuales <button type="button" class="info" data-term="actual" aria-label="Más información sobre las reglas actuales">?</button></h3>
-        <p>Son las reglas que existen hoy. Se puede jubilar a los 60 años con 30 años de aportes, a los 65 con 15, a los 70 con 10, o a cualquier edad con 40 años de aportes.</p></div>
+        <p>Las de hoy: 60 años con 30 de aportes, 65 con 15, 70 con 10 o cualquier edad con 40.</p></div>
       <div class="card"><h3><span class="esc-dot" style="background:var(--s-reforma_integral)"></span>Reforma integral <button type="button" class="info" data-term="integral" aria-label="Más información sobre la reforma integral">?</button></h3>
-        <p>Es la propuesta más completa del IESS para que el fondo de pensiones alcance a largo plazo. Desde 2028 pediría, poco a poco, más años de aportes, y la pensión dependería también de la edad y del sueldo.</p></div>
+        <p>Desde 2028 pide más años de aporte, poco a poco.</p></div>
       <div class="card"><h3><span class="esc-dot" style="background:var(--s-reforma_urgente)"></span>Reforma urgente <button type="button" class="info" data-term="urgente" aria-label="Más información sobre la reforma urgente">?</button></h3>
-        <p>Es una propuesta más corta para dar alivio inmediato al fondo. También pediría más años de aportes, pero menos que la reforma integral.</p></div>
+        <p>Pide más años de aporte, pero menos que la integral.</p></div>
       <div class="card"><h3><span class="esc-dot" style="background:var(--s-reforma_comision)"></span>Propuesta de la Comisión <button type="button" class="info" data-term="comision" aria-label="Más información sobre la propuesta de la Comisión">?</button></h3>
-        <p>La preparó en 2023 un grupo de expertos independientes. Mantiene la jubilación desde los 60 años, sube poco a poco los años de aporte y paga una pensión básica más una parte según lo aportado.</p></div>
+        <p>Pensión básica más una parte según lo aportado.</p></div>
     </div>
     </section>
 
@@ -120,6 +120,6 @@
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
 <script src="js/vendor/echarts.min.js" defer></script>
 <script src="data/simulador.js?v=2" defer></script>
-<script src="js/simulador.js?v=17" defer></script>
+<script src="js/simulador.js?v=19" defer></script>
 </body>
 </html>

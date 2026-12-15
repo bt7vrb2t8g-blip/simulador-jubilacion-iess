@@ -448,3 +448,6 @@ main{padding-top:0}
 .sim-cmp td{vertical-align:middle}
 .sim-cetq{vertical-align:middle!important}
 @media (max-width:640px){.sim-cbig,.sim-mv .sim-cbig,.sim-cmed{font-size:18px!important}.sim-cbig small{font-size:18px!important}}
+.sim-supuestos{padding:10px 14px;margin:0}
+.sim-supuestos strong{display:inline!important;text-transform:none!important;font-size:14px!important;letter-spacing:0!important}
+.sim-hero{padding-bottom:28px}
