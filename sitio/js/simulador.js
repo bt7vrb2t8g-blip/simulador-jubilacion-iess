@@ -230,7 +230,7 @@
     var fEdad = fila(th('Edad de jubilación', 'edad'), function (x) {
       if (!x.ok) return no;
       var c = '';
-      if (x.esc.id === 'actual') c = chip('base', 'referencia');
+      if (x.esc.id === 'actual') c = chip('base', 'Base de comparación');
       else if (base.ok) { var dy = x.r.edad - base.r.edad; c = dy === 0 ? chip('igual', 'igual que hoy') : chip(dy > 0 ? 'peor' : 'mejor', Math.abs(dy) + (Math.abs(dy) === 1 ? ' año ' : ' años ') + (dy > 0 ? 'más tarde' : 'antes')); }
       return '<b class="sim-cbig"><span class="sim-anima" data-v="' + x.r.edad + '" data-k="edad-' + x.esc.id + '">' + x.r.edad + '</span> <small>años</small></b><span class="sim-csub">en ' + x.r.anio + '</span>' + c;
     }, 'sim-cprin');
@@ -241,7 +241,7 @@
     var fPen = fila(th('Pensión al mes', 'pension'), function (x) {
       if (!x.ok) return '';
       var c = '';
-      if (x.esc.id === 'actual') c = chip('base', 'referencia');
+      if (x.esc.id === 'actual') c = chip('base', 'Base de comparación');
       else if (base.ok) { var dp = Math.round(x.p.monto - base.p.monto); c = Math.abs(dp) < 1 ? chip('igual', 'igual que hoy') : chip(dp < 0 ? 'peor' : 'mejor', usd(Math.abs(dp)) + (dp < 0 ? ' menos' : ' más')); }
       return '<b class="sim-cbig"><span class="sim-anima" data-v="' + Math.round(x.p.monto) + '" data-k="pen-' + x.esc.id + '" data-usd="1">' + usd(x.p.monto) + '</span></b><span class="sim-csub">' + Math.round(x.p.monto / d.sueldo * 100) + ' % de su sueldo</span>' + c;
     }, 'sim-cprin');
@@ -268,8 +268,8 @@
         '<div class="sim-mv-r">Se piden ' + anosTxt(x.r.req) + ' de aporte; usted tendría ' + anosTxt(x.r.meses + x.r.extra) + '.</div></div>';
     }).join('') + '</div>';
     var pedido = d.desde && d.desde > BASE ? ' (desde ' + d.desde + ')' : '';
-    out.innerHTML = '<div class="card sim-res-card"><h2><span class="paso">2</span> Su resultado' + pedido + '</h2>' +
-      '<p class="sim-ayuda-t">Toque el nombre de una propuesta para resaltarla en los gráficos, o un dato para ver qué significa.</p>' +
+    out.innerHTML = '<div class="card sim-res-card"><h2 class="sim-sec"><span class="paso">2</span> Resultados de la simulación' + pedido + '</h2>' +
+      '<p class="sim-ayuda-t">Seleccione una propuesta para resaltarla en los gráficos. Los términos subrayados tienen una explicación.</p>' +
       tabla + movil +
       '<p class="sim-nota-pie">Las etiquetas de color comparan cada propuesta con las reglas actuales.</p>' +
       '<div class="sim-supuestos"><strong>Supuestos del cálculo</strong><ul>' +
