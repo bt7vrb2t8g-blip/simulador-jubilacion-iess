@@ -379,3 +379,23 @@ main{padding-top:0}
 .sim-side input[type=range]::-moz-range-thumb{border-color:#fff;background:#53c1ef}
 .sim-side .info{background:#fff;border-color:#fff;color:#233351}
 .sim-side .sim-sec{color:#fff}
+/* v14: bloques separados */
+.sim-res{display:grid;gap:26px}
+.sim-der{display:grid;gap:26px}
+.sim-der > *{margin:0!important}
+.sim-resumen-in{margin:0;border:0;background:transparent;padding:0}
+.sim-res-card .sim-resumen-p{font-size:17px}
+.sim-res-card .sim-resumen ul{gap:10px;margin-top:4px}
+.sim-res-card .sim-resumen li{padding:10px 14px;background:#f7f9fc;border:1px solid #e6ebf2;border-radius:6px}
+.sim-supuestos{margin:0}
+.sim-tabs-card .sim-sec{margin-bottom:0!important;border-bottom:0}
+.sim-tabs-card .sim-tabs{margin:0 -24px 20px;padding:0 16px;border-top:1px solid var(--borde)}
+.sim-bloque{margin-top:26px;padding:24px}
+.sim-bloque .sim-metodo{margin:0;gap:14px}
+.sim-bloque .sim-metodo .card{box-shadow:none;background:#fbfcfe}
+.sim-detalles{margin-top:26px}
+.sim-side .sim-campos{gap:0}
+.sim-side .sim-campo{padding:13px 0}
+.sim-side .sim-campo:first-child{padding-top:4px}
+.sim-side .sim-campo + .sim-campo{border-top:1px solid rgba(255,255,255,.16)}
+@media (max-width:640px){.sim-tabs-card .sim-tabs{margin:0 -18px 16px}.sim-bloque{padding:18px}.sim-res,.sim-der{gap:20px}}

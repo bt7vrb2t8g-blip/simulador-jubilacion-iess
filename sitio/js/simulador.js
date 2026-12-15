@@ -276,19 +276,20 @@
         var tPen = Math.abs(dp) < 1 ? 'con la misma pensión' : 'con ' + usd(Math.abs(dp)) + (dp < 0 ? ' menos' : ' más') + ' al mes';
         return '<li><span class="esc-dot" style="background:' + x.esc.color + '"></span><span><b>' + x.esc.nombre + ':</b> se jubilaría ' + tEdad + ' y ' + tPen + '.</span></li>';
       }).join('');
-      resumen = '<div class="sim-resumen"><p class="sim-resumen-p">Con las <b>reglas de hoy</b>, usted podría jubilarse a los <b>' + base.r.edad + ' años</b>, en ' + base.r.anio + ', con una pensión de unos <b>' + usd(base.p.monto) + ' al mes</b>.</p>' +
+      resumen = '<div class="sim-resumen sim-resumen-in"><p class="sim-resumen-p">Con las <b>reglas de hoy</b>, usted podría jubilarse a los <b>' + base.r.edad + ' años</b>, en ' + base.r.anio + ', con una pensión de unos <b>' + usd(base.p.monto) + ' al mes</b>.</p>' +
         '<p class="sim-resumen-s">Si se aprueba alguna de las propuestas:</p><ul>' + frases + '</ul></div>';
     }
     var pedido = d.desde && d.desde > BASE ? ' (desde ' + d.desde + ')' : '';
-    out.innerHTML = '<div class="card sim-res-card"><h2 class="sim-sec"><span class="paso">2</span> Su resultado' + pedido + '</h2>' + resumen +
-      '<p class="sim-ayuda-t">El detalle de cada propuesta. Toque una propuesta para resaltarla en los gráficos; los términos subrayados tienen una explicación.</p>' +
+    out.innerHTML = '<div class="card sim-res-card"><h2 class="sim-sec"><span class="paso">2</span> Su resultado en resumen' + pedido + '</h2>' + (resumen || '') + '</div>' +
+      '<div class="card sim-res-card"><h2 class="sim-sec"><span class="paso">3</span> Comparación por propuesta</h2>' +
+      '<p class="sim-ayuda-t">Toque una propuesta para resaltarla en los gráficos. Los términos subrayados tienen una explicación.</p>' +
       tabla + movil +
-      '<p class="sim-nota-pie">Las etiquetas de color comparan cada propuesta con las reglas actuales.</p>' +
+      '<p class="sim-nota-pie">Las etiquetas de color comparan cada propuesta con las reglas actuales.</p></div>' +
       '<div class="sim-supuestos"><strong>Supuestos del cálculo</strong><ul>' +
       '<li>Usted aporta todos los meses, sin interrupciones, desde hoy hasta jubilarse (12 aportes por año). Si deja de aportar un tiempo, se jubilaría más tarde.</li>' +
       '<li>La edad se cuenta en años cumplidos a diciembre de 2026.</li>' +
       '<li>Los valores de pensión son referenciales y están en dólares de hoy.</li>' +
-      '</ul></div></div>';
+      '</ul></div>';
     anima(out);
     dibuja(d, res);
     if (ACTIVO) resalta(ACTIVO, true);
