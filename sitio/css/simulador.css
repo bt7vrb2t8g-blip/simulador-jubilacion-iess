@@ -13,12 +13,10 @@
 .sim-radios label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--borde);border-radius:8px;min-height:42px;cursor:pointer;font-weight:600;font-size:14px;background:#fff}
 .sim-radios label:has(input:checked){border-color:var(--iess-azul);background:#eef3fa;color:var(--iess-azul)}
 .sim-error{background:var(--mal-bg);color:var(--mal);border-radius:8px;padding:10px 14px;margin-top:18px;font-weight:600}
-.sim-cards .sim-card{display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--borde)}
 .sim-esc{display:flex;align-items:center;gap:8px;font:700 13.5px Montserrat,system-ui,sans-serif;color:var(--iess-navy)}
 .sim-esc i{width:11px;height:11px;border-radius:50%;flex:none}
 .sim-big{font:700 26px/1.2 Montserrat,system-ui,sans-serif;color:var(--iess-navy)}
 .sim-big small{font-size:13px;font-weight:600;color:var(--texto-2)}
-.sim-card.no .sim-big{color:var(--mal)}
 .sim-det{font-size:13.5px;color:var(--texto-2)}
 .sim-det b{color:var(--texto)}
 .sim-aprox{display:inline-block;font:600 10.5px "Open Sans",system-ui,sans-serif;color:#7a5b00;background:#fff3c4;border-radius:10px;padding:1px 7px;vertical-align:middle;cursor:help}
@@ -206,3 +204,61 @@ main{padding-top:30px}
 .sim-supuestos strong{display:block;color:var(--texto-1,#1a1a1a);margin-bottom:4px}
 .sim-supuestos ul{margin:0;padding-left:18px}
 .sim-supuestos li{margin:3px 0}
+
+/* v9: tarjetas de resumen, pestañas de gráficos, formulario fijo */
+.sim-delta.base{background:#eef2f7;color:var(--texto-2)}
+.sim-anima{display:inline-block;transition:color .25s}
+.sim-anima.cambia{color:var(--c)}
+.sim-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #e2e7ef;margin:-4px 0 16px}
+.sim-tab{all:unset;cursor:pointer;padding:9px 14px;font:600 14px "Open Sans",system-ui,sans-serif;color:var(--texto-2);border-bottom:3px solid transparent;margin-bottom:-1px;border-radius:6px 6px 0 0}
+.sim-tab:hover{color:var(--iess-navy);background:#f4f6f9}
+.sim-tab[aria-selected=true]{color:var(--iess-navy);border-bottom-color:var(--iess-navy)}
+.sim-tab:focus-visible{outline:2px solid var(--iess-navy)}
+#g-vida{height:340px}
+.sim-res-card{animation:simEntra .35s ease both}
+@keyframes simEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sim-comp td,.sim-res-card{transition:none;animation:none}}
+@media (min-width:961px){.sim-layout .sim-form{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+
+/* v9: tabla comparativa */
+.sim-cmp-wrap{margin:16px 0 4px;border:1px solid #e2e7ef;border-radius:14px;overflow-x:auto;background:#fff}
+.sim-cmp{width:100%;border-collapse:separate;border-spacing:0;font-family:"Open Sans",system-ui,sans-serif}
+.sim-cmp th,.sim-cmp td{padding:13px 10px;text-align:center;vertical-align:top;border-bottom:1px solid #eef1f6}
+.sim-cmp tbody tr:last-child th,.sim-cmp tbody tr:last-child td{border-bottom:0}
+.sim-cmp thead th{background:#f7f9fc;border-bottom:1px solid #e2e7ef;padding:0}
+.sim-cvacia{width:150px}
+.sim-ccab{border-top:5px solid var(--c)}
+.sim-csel{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:58px;padding:10px 10px;cursor:pointer;font:700 13.5px/1.25 Montserrat,system-ui,sans-serif;color:var(--iess-navy)}
+.sim-csel:hover{background:#eef2f8}
+.sim-csel:focus-visible{outline:3px solid var(--c);outline-offset:-3px}
+.sim-csel .esc-dot{flex:none}
+.sim-cetq{text-align:left!important;font-weight:600;font-size:13.5px;color:var(--texto-2);background:#fbfcfe;position:sticky;left:0;z-index:1;border-right:1px solid #eef1f6}
+.sim-cetq .th-term{font-size:13.5px;text-align:left}
+.sim-cmp td{transition:background .2s,opacity .2s;cursor:pointer}
+.sim-cmp tbody tr:hover td{background:#fafbfd}
+.sim-cprin td{padding-top:16px;padding-bottom:16px}
+.sim-cbig{display:block;font:800 26px/1.1 Montserrat,system-ui,sans-serif;color:var(--iess-navy);white-space:nowrap}
+.sim-cbig small{font-size:13px;font-weight:600;color:var(--texto-2)}
+.sim-cmed{display:block;white-space:nowrap;font:700 15px/1.3 Montserrat,system-ui,sans-serif;color:var(--iess-navy)}
+.sim-csub{display:block;font-size:12.5px;color:var(--texto-2);margin:3px 0 7px}
+.sim-cmp .sim-delta{display:inline-block;margin:0}
+.sim-cnota{display:block;font-size:12.5px;color:var(--texto-2);line-height:1.45}
+.sim-cnada{color:#c3cad6}
+.sim-cno{display:block;font-size:13px;color:var(--texto-2);padding:8px 0}
+.sim-cnotas td{padding-top:10px;padding-bottom:12px}
+.sim-cmp .activa{background:color-mix(in srgb,var(--c) 9%,#fff)!important}
+.sim-cmp thead .activa{background:color-mix(in srgb,var(--c) 16%,#fff)!important}
+.sim-cmp.con-activa td:not(.activa){opacity:.45}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){.sim-cmp-wrap{display:none}.sim-movil{display:grid!important}.sim-cvacia{width:104px}.sim-cetq{font-size:12.5px;padding:12px 10px}.sim-cmp td{padding:12px 8px}.sim-cbig{font-size:22px}.sim-ccab{min-width:112px}.sim-csel{font-size:12.5px}}
+.sim-movil{display:none;gap:10px;margin:14px 0 4px}
+.sim-mv{border:1px solid #e2e7ef;border-left:5px solid var(--c);border-radius:12px;padding:12px 14px;background:#fff;cursor:pointer}
+.sim-mv.activa{background:color-mix(in srgb,var(--c) 9%,#fff)}
+.sim-movil.con-activa .sim-mv:not(.activa){opacity:.5}
+.sim-mv-t{display:flex;align-items:center;gap:7px;font:700 14px Montserrat,system-ui,sans-serif;color:var(--iess-navy);margin-bottom:8px}
+.sim-mv-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sim-mv-l{display:block;font-size:11.5px;color:var(--texto-2);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+.sim-mv .sim-cbig{font-size:24px}
+.sim-mv .sim-csub{margin:2px 0 5px}
+.sim-mv-r{margin-top:8px;padding-top:8px;border-top:1px dashed #e2e7ef;font-size:12.5px;color:var(--texto-2)}
+@media (max-width:640px){.sim-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sim-tab{white-space:nowrap;padding:9px 10px;font-size:13.5px}}

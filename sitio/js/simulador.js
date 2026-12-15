@@ -193,46 +193,91 @@
   var info = function (term, txt) { return '<button type="button" class="info" data-term="' + term + '" aria-label="Más información: ' + txt + '">?</button>'; };
   var dif = function (v, unidadMas, unidadMenos) { return v > 0 ? unidadMas : unidadMenos; };
 
+  var PREV = {};
+  function anima(raiz) {
+    var red = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    raiz.querySelectorAll('.sim-anima').forEach(function (el) {
+      var k = el.dataset.k, to = +el.dataset.v, from = PREV[k] === undefined ? to : PREV[k];
+      PREV[k] = to;
+      var fmt = el.dataset.usd ? usd : function (v) { return String(Math.round(v)); };
+      if (red || from === to) { el.textContent = fmt(to); return; }
+      el.classList.add('cambia');
+      var t0 = performance.now(), dur = 450;
+      (function paso(t) {
+        var f = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - f, 3);
+        el.textContent = fmt(from + (to - from) * e);
+        if (f < 1) requestAnimationFrame(paso); else setTimeout(function () { el.classList.remove('cambia'); }, 250);
+      })(t0);
+    });
+  }
+  var CLAVE = null;
   function render() {
     var d = lee(), err = valida(d), out = $('resultado');
+    var clave = JSON.stringify(d); if (clave === CLAVE && !err) return; CLAVE = err ? null : clave;
     $('hijos-fila').hidden = d.sexo !== 'M';
     if (err) { out.innerHTML = '<p class="sim-error" role="alert">' + err + '</p>'; return; }
     var res = simula(d), base = res[0];
-    var filas = res.map(function (x) {
-      var nom = '<span class="sim-pill" style="--c:' + x.esc.hex + '"><span class="esc-dot" style="background:' + x.esc.color + '"></span>' + x.esc.nombre + '</span>';
-      if (!x.ok) return '<tr data-esc="' + x.esc.id + '" tabindex="0" role="button" aria-pressed="false"><td class="sim-prop">' + nom + '</td><td colspan="3" class="sim-no">No llegaría a jubilarse: aun aportando todos los meses, no completaría los años que se piden antes de los ' + EDAD_MAX + ' años.</td></tr>';
-      var r = x.r, notas = [], cEdad = '', cPen = '';
-      if (x.esc.id !== 'actual' && base.ok) {
-        var dy = x.r.edad - base.r.edad, dp = Math.round(x.p.monto - base.p.monto);
-        cEdad = dy === 0 ? '<span class="sim-delta igual">igual que hoy</span>' : '<span class="sim-delta ' + (dy > 0 ? 'peor' : 'mejor') + '">' + Math.abs(dy) + (Math.abs(dy) === 1 ? ' año ' : ' años ') + (dy > 0 ? 'más tarde' : 'antes') + '</span>';
-        cPen = Math.abs(dp) < 1 ? '<span class="sim-delta igual">igual que hoy</span>' : '<span class="sim-delta ' + (dp < 0 ? 'peor' : 'mejor') + '">' + usd(Math.abs(dp)) + (dp < 0 ? ' menos' : ' más') + '</span>';
-      }
-      if (r.extra) notas.push('Incluye ' + r.extra + ' meses de aportes extra por sus hijos.');
-      if (r.primero && r.primero.anio < r.anio) notas.push('Podría jubilarse antes: desde ' + r.primero.anio + ', a los ' + r.primero.edad + ' años.');
+    var th = function (txt, term) { return '<button type="button" class="th-term" data-term="' + term + '">' + txt + '</button>'; };
+    var col = function (x) { return ' data-esc="' + x.esc.id + '" style="--c:' + x.esc.hex + '"'; };
+    var chip = function (cls, txt) { return '<span class="sim-delta ' + cls + '">' + txt + '</span>'; };
+    var cab = res.map(function (x) {
+      return '<th scope="col" class="sim-ccab"' + col(x) + '><button type="button" class="sim-csel" data-esc="' + x.esc.id + '" aria-pressed="false"><span class="esc-dot" style="background:' + x.esc.color + '"></span>' + x.esc.nombre + '</button></th>';
+    }).join('');
+    var fila = function (etq, celda, cls) {
+      return '<tr class="' + (cls || '') + '"><th scope="row" class="sim-cetq">' + etq + '</th>' + res.map(function (x) { return '<td' + col(x) + '>' + celda(x) + '</td>'; }).join('') + '</tr>';
+    };
+    var no = '<span class="sim-cno">No alcanzaría antes de los ' + EDAD_MAX + ' años</span>';
+    var fEdad = fila(th('Edad de jubilación', 'edad'), function (x) {
+      if (!x.ok) return no;
+      var c = '';
+      if (x.esc.id === 'actual') c = chip('base', 'referencia');
+      else if (base.ok) { var dy = x.r.edad - base.r.edad; c = dy === 0 ? chip('igual', 'igual que hoy') : chip(dy > 0 ? 'peor' : 'mejor', Math.abs(dy) + (Math.abs(dy) === 1 ? ' año ' : ' años ') + (dy > 0 ? 'más tarde' : 'antes')); }
+      return '<b class="sim-cbig"><span class="sim-anima" data-v="' + x.r.edad + '" data-k="edad-' + x.esc.id + '">' + x.r.edad + '</span> <small>años</small></b><span class="sim-csub">en ' + x.r.anio + '</span>' + c;
+    }, 'sim-cprin');
+    var fReq = fila(th('Años de aporte que se piden', 'requeridos'), function (x) {
+      if (!x.ok) return '';
+      return '<b class="sim-cmed">' + anosTxt(x.r.req) + '</b><span class="sim-csub">usted tendría ' + anosTxt(x.r.meses + x.r.extra) + '</span>';
+    });
+    var fPen = fila(th('Pensión al mes', 'pension'), function (x) {
+      if (!x.ok) return '';
+      var c = '';
+      if (x.esc.id === 'actual') c = chip('base', 'referencia');
+      else if (base.ok) { var dp = Math.round(x.p.monto - base.p.monto); c = Math.abs(dp) < 1 ? chip('igual', 'igual que hoy') : chip(dp < 0 ? 'peor' : 'mejor', usd(Math.abs(dp)) + (dp < 0 ? ' menos' : ' más')); }
+      return '<b class="sim-cbig"><span class="sim-anima" data-v="' + Math.round(x.p.monto) + '" data-k="pen-' + x.esc.id + '" data-usd="1">' + usd(x.p.monto) + '</span></b><span class="sim-csub">' + Math.round(x.p.monto / d.sueldo * 100) + ' % de su sueldo</span>' + c;
+    }, 'sim-cprin');
+    var hayNotas = false;
+    var fNot = fila('Para tener en cuenta', function (x) {
+      if (!x.ok) return '';
+      var r = x.r, notas = [];
+      if (r.extra) notas.push('Incluye ' + r.extra + ' meses extra por sus hijos.');
+      if (r.primero && r.primero.anio < r.anio) notas.push('Podría jubilarse desde ' + r.primero.anio + ', a los ' + r.primero.edad + ' años.');
       if (x.p.tope) notas.push('Recibe la pensión ' + x.p.tope + '.');
       if (x.p.peso !== undefined && x.p.peso < 1) notas.push('Mezcla reglas actuales y nuevas.');
-      return '<tr data-esc="' + x.esc.id + '" tabindex="0" role="button" aria-pressed="false"><td class="sim-prop">' + nom + (notas.length ? '<div class="sim-notas">' + notas.join(' ') + '</div>' : '') + '</td>' +
-        '<td class="num" data-l="Edad de jubilación"><b class="sim-n">' + r.edad + ' años</b><span class="sim-sub">en ' + r.anio + '</span>' + cEdad + '</td>' +
-        '<td class="num" data-l="Años de aporte que se piden"><span class="sim-m">' + anosTxt(r.req) + '</span><span class="sim-sub">usted tendría ' + anosTxt(r.meses + r.extra) + '</span></td>' +
-        '<td class="num" data-l="Pensión al mes"><b class="sim-n">' + usd(x.p.monto) + '</b><span class="sim-sub">' + Math.round(x.p.monto / d.sueldo * 100) + ' % de su sueldo</span>' + cPen + '</td></tr>';
-    }).join('');
+      if (notas.length) hayNotas = true;
+      return notas.length ? '<span class="sim-cnota">' + notas.join('<br>') + '</span>' : '<span class="sim-cnada">—</span>';
+    }, 'sim-cnotas');
+    var tabla = '<div class="sim-cmp-wrap"><table class="sim-cmp"><thead><tr><th class="sim-cvacia"><span class="sr-only">Dato</span></th>' + cab + '</tr></thead><tbody>' +
+      fEdad + fReq + fPen + (hayNotas ? fNot : '') + '</tbody></table></div>';
+    var movil = '<div class="sim-movil sim-cmp-m">' + res.map(function (x) {
+      var t = '<div class="sim-mv-t"><span class="esc-dot" style="background:' + x.esc.color + '"></span>' + x.esc.nombre + '</div>';
+      if (!x.ok) return '<div class="sim-mv"' + col(x) + '>' + t + no + '</div>';
+      var celda = function (f) { var m = f.match(new RegExp('<td[^>]*data-esc="' + x.esc.id + '"[^>]*>([\\s\\S]*?)</td>')); return m ? m[1].replace(/sim-anima/g, '') : ''; };
+      return '<div class="sim-mv"' + col(x) + ' role="button" tabindex="0">' + t + '<div class="sim-mv-g">' +
+        '<div><span class="sim-mv-l">Se jubila a los</span>' + celda(fEdad) + '</div>' +
+        '<div><span class="sim-mv-l">Pensión al mes</span>' + celda(fPen) + '</div></div>' +
+        '<div class="sim-mv-r">Se piden ' + anosTxt(x.r.req) + ' de aporte; usted tendría ' + anosTxt(x.r.meses + x.r.extra) + '.</div></div>';
+    }).join('') + '</div>';
     var pedido = d.desde && d.desde > BASE ? ' (desde ' + d.desde + ')' : '';
-    var th = function (txt, term) { return '<button type="button" class="th-term" data-term="' + term + '">' + txt + '</button>'; };
     out.innerHTML = '<div class="card sim-res-card"><h2><span class="paso">2</span> Su resultado' + pedido + '</h2>' +
-      '<p class="sim-ayuda-t">Toque el nombre de una columna para ver qué significa. Toque una fila para resaltarla en los gráficos.</p>' +
-      '<div class="tabla-scroll"><table class="datos sim-tabla"><thead><tr>' +
-      '<th>Propuesta</th><th class="num">' + th('Edad de jubilación', 'edad') + '</th><th class="num">' + th('Años de aporte que se piden', 'requeridos') + '</th><th class="num">' + th('Pensión al mes', 'pension') + '</th>' +
-      '</tr></thead><tbody>' + filas + '</tbody></table></div>' +
+      '<p class="sim-ayuda-t">Toque el nombre de una propuesta para resaltarla en los gráficos, o un dato para ver qué significa.</p>' +
+      tabla + movil +
       '<p class="sim-nota-pie">Las etiquetas de color comparan cada propuesta con las reglas actuales.</p>' +
       '<div class="sim-supuestos"><strong>Supuestos del cálculo</strong><ul>' +
       '<li>Usted aporta todos los meses, sin interrupciones, desde hoy hasta jubilarse (12 aportes por año). Si deja de aportar un tiempo, se jubilaría más tarde.</li>' +
       '<li>La edad se cuenta en años cumplidos a diciembre de 2026.</li>' +
       '<li>Los valores de pensión son referenciales y están en dólares de hoy.</li>' +
       '</ul></div></div>';
-    out.querySelectorAll('tr[data-esc]').forEach(function (tr) {
-      tr.addEventListener('click', function (e) { if (!e.target.closest('[data-term]')) resalta(tr.dataset.esc); });
-      tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resalta(tr.dataset.esc); } });
-    });
+    anima(out);
     dibuja(d, res);
     if (ACTIVO) resalta(ACTIVO, true);
   }
@@ -244,7 +289,7 @@
     if (!window.echarts) return null;
     if (!CH[id]) {
       CH[id] = echarts.init($(id), null, { renderer: 'svg' });
-      CH[id].group = 'sim'; echarts.connect('sim');
+      if (id !== 'g-vida') { CH[id].group = 'sim'; echarts.connect('sim'); }
       window.addEventListener('resize', function () { CH[id].resize(); });
     }
     return CH[id];
@@ -264,6 +309,7 @@
   }
   var punto = function (c) { return '<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + c + ';margin-right:6px"></span>'; };
   function dibuja(d, res) {
+    ULT = { d: d, res: res }; dibujaVida();
     var c1 = chart('g-pension'), c2 = chart('g-aportes');
     if (!c1 || !c2) return;
     var cv = curvas(d), cats = cv.edades.map(String), anioDe = function (e) { return BASE + (e - d.edad); };
@@ -307,13 +353,55 @@
     o2.xAxis.data = cats;
     c2.setOption(o2, true);
   }
+  var ULT = null;
+  function rgba(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  function dibujaVida() {
+    var c = chart('g-vida'); if (!c || !ULT) return;
+    var d = ULT.d, res = ULT.res.slice().reverse(), ev = S.ev[d.sexo] || S.ev.T;
+    var xmin = Math.floor(d.edad / 5) * 5, xmax = 60, ang = c.getWidth() < 520;
+    var cats = res.map(function (x) { return x.esc.nombre; });
+    var base = [], trab = [], jub = [];
+    res.forEach(function (x, i) {
+      var apaga = ACTIVO && ACTIVO !== x.esc.id ? 0.25 : 1;
+      base.push(d.edad);
+      if (!x.ok) { trab.push({ value: EDAD_MAX - d.edad, itemStyle: { color: '#c9d1dd', opacity: apaga } }); jub.push({ value: 0 }); return; }
+      var cobra = Math.round(ev[clamp(x.r.edad, 40, 100)]);
+      xmax = Math.max(xmax, x.r.edad + cobra);
+      trab.push({ value: x.r.edad - d.edad, xi: i, itemStyle: { color: rgba(x.esc.hex, 0.3 * apaga), borderRadius: [4, 0, 0, 4] } });
+      jub.push({ value: cobra, xi: i, cobra: cobra, itemStyle: { color: apaga < 1 ? rgba(x.esc.hex, 0.25) : x.esc.hex, borderRadius: [0, 4, 4, 0] }, label: { color: apaga < 1 ? TXT2 : '#fff' } });
+    });
+    var lbl = function (pre) { return { show: true, color: TXT, fontFamily: FONT, fontSize: 12, fontWeight: 600, formatter: function (p) { return p.value >= 3 ? pre(p) : ''; }, fontSize: 12 }; };
+    c.setOption({
+      animationDurationUpdate: 450,
+      grid: { left: ang ? 16 : 8, right: ang ? 12 : 24, top: ang ? 40 : 30, bottom: 44, containLabel: true },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: '#fff', borderColor: GRID, textStyle: { color: TXT, fontFamily: FONT },
+        formatter: function (ps) {
+          var p = ps.find(function (q) { return q.data && q.data.xi !== undefined; }); if (!p) return ps[0].name + '<br>No alcanzaría a jubilarse';
+          var x = res[p.data.xi], cobra = ps.find(function (q) { return q.seriesName === 'Cobrando'; }).data.cobra;
+          return '<b>' + x.esc.nombre + '</b><br>Hoy: ' + d.edad + ' años<br>Aporta ' + (x.r.edad - d.edad) + ' años más, hasta ' + x.r.anio +
+            '<br>Se jubila a los <b>' + x.r.edad + ' años</b> con ' + usd(x.p.monto) + ' al mes<br>Cobraría unos <b>' + cobra + ' años</b> (esperanza de vida promedio a esa edad)';
+        } },
+      xAxis: { type: 'value', min: xmin, max: Math.min(105, Math.ceil(xmax / 5) * 5), interval: ang ? 10 : 5, name: 'Edad', nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: TXT2, fontFamily: FONT },
+        axisLabel: { color: TXT2, fontFamily: FONT }, splitLine: { lineStyle: { color: GRID } } },
+      yAxis: { type: 'category', data: cats, axisTick: { show: false }, axisLine: { show: false },
+        axisLabel: ang ? { inside: true, align: 'left', verticalAlign: 'bottom', padding: [0, 0, 19, 2], color: TXT, fontFamily: FONT, fontSize: 12.5, fontWeight: 700 } : { color: TXT, fontFamily: FONT, fontSize: 12.5, fontWeight: 600, width: 130, overflow: 'break' } },
+      series: [
+        { name: 'base', type: 'bar', stack: 'v', data: base, itemStyle: { color: 'transparent' }, silent: true, barWidth: ang ? 24 : 30,
+          markLine: { silent: true, symbol: 'none', lineStyle: { color: TXT, type: 'dashed' }, label: { formatter: 'Hoy', color: TXT, fontFamily: FONT, fontWeight: 700 }, data: [{ xAxis: d.edad }] } },
+        { name: 'Aportando', type: 'bar', stack: 'v', data: trab, label: Object.assign(lbl(function (p) { return p.data.xi !== undefined ? 'Aporta ' + p.value + ' años' : 'No alcanza'; }), { color: TXT }) },
+        { name: 'Cobrando', type: 'bar', stack: 'v', data: jub, label: Object.assign(lbl(function (p) { return 'Cobra ~' + p.value + ' años'; }), { color: '#fff' }) }
+      ]
+    }, true);
+  }
   function resalta(id, silencioso) {
     var esc = ESC.find(function (e) { return e.id === id; });
     var mismo = ACTIVO === id && !silencioso;
     ACTIVO = mismo ? null : id;
-    document.querySelectorAll('tr[data-esc]').forEach(function (tr) { tr.classList.toggle('activa', tr.dataset.esc === ACTIVO); tr.setAttribute('aria-pressed', tr.dataset.esc === ACTIVO ? 'true' : 'false'); });
+    document.querySelectorAll('.sim-cmp [data-esc], .sim-mv[data-esc]').forEach(function (c) { c.classList.toggle('activa', c.dataset.esc === ACTIVO); if (c.tagName === 'BUTTON') c.setAttribute('aria-pressed', c.dataset.esc === ACTIVO ? 'true' : 'false'); });
+    document.querySelectorAll('.sim-cmp, .sim-movil').forEach(function (c) { c.classList.toggle('con-activa', !!ACTIVO); });
     Object.keys(CH).forEach(function (k) {
       CH[k].dispatchAction({ type: 'downplay' });
+      if (k === 'g-vida') { dibujaVida(); return; }
       if (ACTIVO) CH[k].dispatchAction({ type: 'highlight', seriesName: esc.nombre });
     });
   }
@@ -333,6 +421,17 @@
     });
     document.querySelectorAll('#form-sim input:not([type=range]), #form-sim select').forEach(function (el) {
       el.addEventListener('input', render); el.addEventListener('change', render);
+    });
+    document.querySelectorAll('.sim-tab').forEach(function (t) {
+      t.addEventListener('click', function () {
+        document.querySelectorAll('.sim-tab').forEach(function (o) { o.setAttribute('aria-selected', o === t ? 'true' : 'false'); });
+        document.querySelectorAll('.sim-panel').forEach(function (pn) { pn.hidden = pn.id !== t.dataset.tab; });
+        Object.keys(CH).forEach(function (k) { CH[k].resize(); });
+      });
+    });
+    $('resultado').addEventListener('click', function (e) {
+      if (e.target.closest('[data-term]')) return;
+      var c = e.target.closest('.sim-cmp [data-esc], .sim-mv[data-esc]'); if (c) resalta(c.dataset.esc);
     });
     $('form-sim').addEventListener('submit', function (e) { e.preventDefault(); render(); });
     document.addEventListener('click', function (e) {

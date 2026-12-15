@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/simulador.css?v=8">
+<link rel="stylesheet" href="css/simulador.css?v=9">
 </head>
 <body>
 <header class="topbar">
@@ -57,12 +57,28 @@
 
     <div class="sim-der">
       <div id="resultado" class="sim-res" aria-live="polite"></div>
-      <figure class="card sim-graf"><h3>¿Cuánto recibiría según la edad a la que se jubile?</h3>
-        <p class="gsub">Cada línea empieza cuando usted ya cumple los requisitos. El punto grande marca su resultado. Pase el cursor o toque el gráfico para ver los valores; toque un nombre para ocultarlo.</p>
-        <div id="g-pension" class="sim-chart" role="img" aria-label="Pensión mensual estimada según la edad de jubilación, por propuesta"></div></figure>
-      <figure class="card sim-graf"><h3>Sus años de aporte frente a lo que pide cada propuesta</h3>
-        <p class="gsub">La línea azul oscuro son sus años de aporte. Puede jubilarse cuando su línea alcanza la línea de la propuesta.</p>
-        <div id="g-aportes" class="sim-chart" role="img" aria-label="Años de aporte de la persona frente a los requeridos por cada propuesta, según la edad"></div></figure>
+      <section class="card sim-graf sim-tabs-card" aria-label="Gráficos">
+        <div class="sim-tabs" role="tablist">
+          <button type="button" role="tab" class="sim-tab" aria-selected="true" data-tab="t-vida">Su línea de tiempo</button>
+          <button type="button" role="tab" class="sim-tab" aria-selected="false" data-tab="t-pension">Pensión según la edad</button>
+          <button type="button" role="tab" class="sim-tab" aria-selected="false" data-tab="t-aportes">Años de aporte</button>
+        </div>
+        <div class="sim-panel" id="t-vida" role="tabpanel">
+          <h3>¿Cuántos años seguiría trabajando y cuántos cobraría pensión?</h3>
+          <p class="gsub">La parte clara son los años que aún aportaría; la parte oscura, los años que en promedio cobraría su pensión. Pase el cursor o toque una barra para ver el detalle.</p>
+          <div id="g-vida" class="sim-chart" role="img" aria-label="Años de trabajo y de jubilación por propuesta"></div>
+        </div>
+        <div class="sim-panel" id="t-pension" role="tabpanel" hidden>
+          <h3>¿Cuánto recibiría según la edad a la que se jubile?</h3>
+          <p class="gsub">Cada línea empieza cuando usted ya cumple los requisitos. El punto grande marca su resultado. Toque un nombre para ocultarlo.</p>
+          <div id="g-pension" class="sim-chart" role="img" aria-label="Pensión mensual estimada según la edad de jubilación, por propuesta"></div>
+        </div>
+        <div class="sim-panel" id="t-aportes" role="tabpanel" hidden>
+          <h3>Sus años de aporte frente a lo que pide cada propuesta</h3>
+          <p class="gsub">La línea azul oscuro son sus años de aporte. Puede jubilarse cuando su línea alcanza la línea de la propuesta.</p>
+          <div id="g-aportes" class="sim-chart" role="img" aria-label="Años de aporte de la persona frente a los requeridos por cada propuesta, según la edad"></div>
+        </div>
+      </section>
     </div>
     </div>
 
@@ -107,6 +123,6 @@
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
 <script src="js/vendor/echarts.min.js" defer></script>
 <script src="data/simulador.js?v=2" defer></script>
-<script src="js/simulador.js?v=8" defer></script>
+<script src="js/simulador.js?v=9" defer></script>
 </body>
 </html>
