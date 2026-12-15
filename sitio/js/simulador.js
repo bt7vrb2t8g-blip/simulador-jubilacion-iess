@@ -236,7 +236,7 @@
     }, 'sim-cprin');
     var fReq = fila(th('Años de aporte que se piden', 'requeridos'), function (x) {
       if (!x.ok) return '';
-      return '<b class="sim-cmed">' + anosTxt(x.r.req) + '</b><span class="sim-csub">usted tendría ' + anosTxt(x.r.meses + x.r.extra) + '</span>';
+      return '<b class="sim-cmed">' + anosTxt(x.r.req) + '</b><span class="sim-csub">usted tendría ' + anosTxt(x.r.meses + x.r.extra) + ' aportados</span>';
     });
     var fPen = fila(th('Pensión al mes', 'pension'), function (x) {
       if (!x.ok) return '';
@@ -265,11 +265,23 @@
       return '<div class="sim-mv"' + col(x) + ' role="button" tabindex="0">' + t + '<div class="sim-mv-g">' +
         '<div><span class="sim-mv-l">Se jubila a los</span>' + celda(fEdad) + '</div>' +
         '<div><span class="sim-mv-l">Pensión al mes</span>' + celda(fPen) + '</div></div>' +
-        '<div class="sim-mv-r">Se piden ' + anosTxt(x.r.req) + ' de aporte; usted tendría ' + anosTxt(x.r.meses + x.r.extra) + '.</div></div>';
+        '<div class="sim-mv-r">Esta propuesta pide ' + anosTxt(x.r.req) + ' de aportes. Para entonces usted tendría ' + anosTxt(x.r.meses + x.r.extra) + ' aportados.</div></div>';
     }).join('') + '</div>';
+    var resumen = '';
+    if (base.ok) {
+      var frases = res.slice(1).map(function (x) {
+        if (!x.ok) return '<li><b>' + x.esc.nombre + ':</b> no alcanzaría a jubilarse antes de los ' + EDAD_MAX + ' años.</li>';
+        var dy = x.r.edad - base.r.edad, dp = Math.round(x.p.monto - base.p.monto);
+        var tEdad = dy === 0 ? 'a la misma edad' : (Math.abs(dy) + (Math.abs(dy) === 1 ? ' año ' : ' años ') + (dy > 0 ? 'más tarde' : 'antes') + ' (a los ' + x.r.edad + ')');
+        var tPen = Math.abs(dp) < 1 ? 'con la misma pensión' : 'con ' + usd(Math.abs(dp)) + (dp < 0 ? ' menos' : ' más') + ' al mes';
+        return '<li><span class="esc-dot" style="background:' + x.esc.color + '"></span><span><b>' + x.esc.nombre + ':</b> se jubilaría ' + tEdad + ' y ' + tPen + '.</span></li>';
+      }).join('');
+      resumen = '<div class="sim-resumen"><p class="sim-resumen-p">Con las <b>reglas de hoy</b>, usted podría jubilarse a los <b>' + base.r.edad + ' años</b>, en ' + base.r.anio + ', con una pensión de unos <b>' + usd(base.p.monto) + ' al mes</b>.</p>' +
+        '<p class="sim-resumen-s">Si se aprueba alguna de las propuestas:</p><ul>' + frases + '</ul></div>';
+    }
     var pedido = d.desde && d.desde > BASE ? ' (desde ' + d.desde + ')' : '';
-    out.innerHTML = '<div class="card sim-res-card"><h2 class="sim-sec"><span class="paso">2</span> Resultados de la simulación' + pedido + '</h2>' +
-      '<p class="sim-ayuda-t">Seleccione una propuesta para resaltarla en los gráficos. Los términos subrayados tienen una explicación.</p>' +
+    out.innerHTML = '<div class="card sim-res-card"><h2 class="sim-sec"><span class="paso">2</span> Su resultado' + pedido + '</h2>' + resumen +
+      '<p class="sim-ayuda-t">El detalle de cada propuesta. Toque una propuesta para resaltarla en los gráficos; los términos subrayados tienen una explicación.</p>' +
       tabla + movil +
       '<p class="sim-nota-pie">Las etiquetas de color comparan cada propuesta con las reglas actuales.</p>' +
       '<div class="sim-supuestos"><strong>Supuestos del cálculo</strong><ul>' +
@@ -286,7 +298,7 @@
   var CH = {}, ACTIVO = null, TXT = '#1d2433', TXT2 = '#5a6478', GRID = '#e6eaf1';
   var FONT = '"Open Sans",system-ui,sans-serif';
   function chart(id) {
-    if (!window.echarts) return null;
+    if (!window.echarts || !$(id)) return null;
     if (!CH[id]) {
       CH[id] = echarts.init($(id), null, { renderer: 'svg' });
       if (id !== 'g-vida') { CH[id].group = 'sim'; echarts.connect('sim'); }
@@ -311,7 +323,7 @@
   function dibuja(d, res) {
     ULT = { d: d, res: res }; dibujaVida();
     var c1 = chart('g-pension'), c2 = chart('g-aportes');
-    if (!c1 || !c2) return;
+    if (!c1) return;
     var cv = curvas(d), cats = cv.edades.map(String), anioDe = function (e) { return BASE + (e - d.edad); };
     // 1. pensión según la edad a la que se jubile
     var o1 = ejes('Edad a la que se jubila', 'USD al mes', function (v) { return v.toLocaleString('es-EC'); });
@@ -351,7 +363,7 @@
       }));
     o2.legend.data = ['Sus años de aporte'].concat(ESC.map(function (e) { return e.nombre; }));
     o2.xAxis.data = cats;
-    c2.setOption(o2, true);
+    if (c2) c2.setOption(o2, true);
   }
   var ULT = null;
   function rgba(h, a) { var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
@@ -433,6 +445,11 @@
       if (e.target.closest('[data-term]')) return;
       var c = e.target.closest('.sim-cmp [data-esc], .sim-mv[data-esc]'); if (c) resalta(c.dataset.esc);
     });
+    var ir = $('ir-resultado');
+    if (ir && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { ir.classList.toggle('oculto', es[0].isIntersecting || es[0].boundingClientRect.top < 0); }, { rootMargin: '0px 0px -55% 0px' }).observe($('resultado'));
+      ir.addEventListener('click', function () { $('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    }
     $('form-sim').addEventListener('submit', function (e) { e.preventDefault(); render(); });
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-term]'); if (b) { e.preventDefault(); abreGlosario(b.dataset.term); return; }

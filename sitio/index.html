@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/simulador.css?v=10">
+<link rel="stylesheet" href="css/simulador.css?v=11">
 </head>
 <body>
 <header class="topbar">
@@ -22,16 +22,16 @@
 <div class="layout">
   <main id="main" tabindex="-1">
     <section class="sim-hero">
-      <p class="sim-hero-k">Simulador de jubilación por vejez · Seguro de Invalidez, Vejez y Muerte</p>
+      <p class="sim-hero-k">Simulador de jubilación · IESS</p>
       <h1>¿Cuándo podría jubilarse y cuánto recibiría?</h1>
-      <p class="sim-hero-l">Compare las reglas actuales con las propuestas de reforma analizadas en el Estudio Actuarial del IESS. Ingrese sus datos y conozca, para cada propuesta, la edad a la que podría jubilarse y la pensión mensual estimada.</p>
-      <ul class="sim-hero-f"><li><b>4</b> escenarios comparados</li><li><b>Tablas oficiales</b> de la Dirección Actuarial</li><li><b>Valores</b> en dólares de 2026</li></ul>
+      <p class="sim-hero-l">El IESS está analizando cambios en las reglas para jubilarse. Ingrese algunos datos y vea cómo le afectaría cada propuesta: a qué edad podría jubilarse y cuánto recibiría al mes.</p>
+      <ul class="sim-hero-f"><li><b>1.</b> Ingrese sus datos</li><li><b>2.</b> Vea su resultado al instante</li><li><b>3.</b> Compare las propuestas</li></ul>
     </section>
     <div class="aviso sim-aviso" role="note"><b>Es solo un cálculo aproximado.</b> No es el valor oficial que le dará el IESS y no le da ningún derecho. Las propuestas todavía se están analizando y pueden cambiar. <button type="button" class="info-txt" data-term="referencial">¿Por qué es aproximado?</button></div>
 
     <div class="sim-layout">
     <form id="form-sim" class="card sim-form" novalidate>
-      <h2 class="sim-sec"><span class="paso">1</span> Datos del afiliado</h2>
+      <h2 class="sim-sec"><span class="paso">1</span> Sus datos</h2>
       <div class="sim-campos">
         <fieldset class="sim-campo">
           <legend>Sexo <button type="button" class="info" data-term="sexo" aria-label="¿Por qué se pregunta el sexo?">?</button></legend>
@@ -55,6 +55,7 @@
           <select id="hijos"><option value="0">Ninguno</option><option value="1">1</option><option value="2">2</option><option value="3">3 o más</option></select></div>
       </div>
     </form>
+    <button type="button" id="ir-resultado" class="sim-ir">Ver mi resultado ↓</button>
 
     <div class="sim-der">
       <div id="resultado" class="sim-res" aria-live="polite"></div>
@@ -62,7 +63,6 @@
         <div class="sim-tabs" role="tablist">
           <button type="button" role="tab" class="sim-tab" aria-selected="true" data-tab="t-vida">Su línea de tiempo</button>
           <button type="button" role="tab" class="sim-tab" aria-selected="false" data-tab="t-pension">Pensión según la edad</button>
-          <button type="button" role="tab" class="sim-tab" aria-selected="false" data-tab="t-aportes">Años de aporte</button>
         </div>
         <div class="sim-panel" id="t-vida" role="tabpanel">
           <h3>¿Cuántos años seguiría trabajando y cuántos cobraría pensión?</h3>
@@ -73,11 +73,6 @@
           <h3>¿Cuánto recibiría según la edad a la que se jubile?</h3>
           <p class="gsub">Cada línea empieza cuando usted ya cumple los requisitos. El punto grande marca su resultado. Toque un nombre para ocultarlo.</p>
           <div id="g-pension" class="sim-chart" role="img" aria-label="Pensión mensual estimada según la edad de jubilación, por propuesta"></div>
-        </div>
-        <div class="sim-panel" id="t-aportes" role="tabpanel" hidden>
-          <h3>Sus años de aporte frente a lo que pide cada propuesta</h3>
-          <p class="gsub">La línea azul oscuro son sus años de aporte. Puede jubilarse cuando su línea alcanza la línea de la propuesta.</p>
-          <div id="g-aportes" class="sim-chart" role="img" aria-label="Años de aporte de la persona frente a los requeridos por cada propuesta, según la edad"></div>
         </div>
       </section>
     </div>
@@ -124,6 +119,6 @@
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
 <script src="js/vendor/echarts.min.js" defer></script>
 <script src="data/simulador.js?v=2" defer></script>
-<script src="js/simulador.js?v=10" defer></script>
+<script src="js/simulador.js?v=11" defer></script>
 </body>
 </html>
