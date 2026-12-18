@@ -71,29 +71,41 @@
   }
   var paramImpo = function (n) { return r4((0.5 + (0.8 - 0.5) / (1 + Math.exp(-0.1385 * (n - 25)))) - 0.5); };
   var paramEdad = function (x) { return r4(0.8 + (1.2 - 0.8) / (1 + Math.exp(-0.4 * (x - 65)))); };
-  function pensionActual(sueldo, anios) {
-    var coef = coefBase(Math.floor(anios));
-    return { monto: coef * sueldo, coef: coef, base: sueldo };
+  function ipcNom(anio) { return NOM[clamp(anio, NOM_MIN, NOM_MAX)][2]; }
+  var con = function (p, min, max) { return { v: clamp(p, min, max), tope: p > max ? 'máxima' : (p < min ? 'mínima' : '') }; };
+  // pensión mínima y máxima vigentes, en sueldos básicos del año de jubilación (Comparacion_v3.R)
+  function minSbu(n) { return n <= 10 ? 0.5 : n <= 20 ? 0.6 : n <= 30 ? 0.7 : n <= 35 ? 0.8 : n <= 39 ? 0.9 : 1; }
+  function maxSbu(n) { return n <= 14 ? 2.5 : n <= 19 ? 3 : n <= 24 ? 3.5 : n <= 29 ? 4 : n <= 34 ? 4.5 : 5.5; }
+  function pensionActual(sueldo, anios, anio) {
+    var n = Math.floor(anios), coef = coefBase(n), s = sbuNom(anio);
+    var c = con(coef * sueldo, minSbu(n) * s, maxSbu(n) * s);
+    return { monto: c.v, coef: coef, base: sueldo, tope: c.tope };
   }
   function pensionIntegral(sueldo, anios, edad, anio) {
-    var n = Math.floor(anios);
-    var ingr = r4(1.2 + (0.8 - 1.2) / (1 + Math.exp(-8 * (Math.floor(20 * sueldo / cfbNom(anio - 1)) / 20 - 1))));
-    // Relación de soporte (20-64 / 65+) del año anterior. El R usa 'Poblacion', que no vino con
-    // los archivos: mientras tanto se usan las proyecciones de la ONU para Ecuador.
-    var sop = S.soporte[clamp(anio - 1, 2024, 2100)];
+    var n = Math.floor(anios), cfbAnt = cfbNom(anio - 1), cfb = cfbNom(anio);
+    var ingr = r4(1.2 + (0.8 - 1.2) / (1 + Math.exp(-8 * (Math.floor(20 * sueldo / cfbAnt) / 20 - 1))));
+    var sopT = S.soporte_iess || S.soporte, sop = sopT[clamp(anio - 1, 2012, 2100)];
     var rsop = r4(0.8 + (1.2 - 0.8) / (1 + Math.exp(-2 * (Math.floor(10 * sop) / 10 - 4))));
-    var coef = paramImpo(n) * paramEdad(edad) * ingr * rsop + 0.5;
-    return { monto: coef * sueldo, coef: coef, base: sueldo };
+    var coef = Math.min(0.85, paramImpo(n) * paramEdad(edad) * ingr * rsop + 0.5);
+    var bcal = clamp(sueldo, 0.25 * cfb, 3 * cfb);
+    var c = con(coef * bcal, (bcal >= 0.5 * cfb ? 0.25 : 0.15) * cfb, 2.5 * cfb);
+    return { monto: c.v, coef: coef, base: bcal, tope: c.tope };
   }
-  function pensionUrgente(sueldo, anios, edad) {
-    var coef = paramImpo(Math.floor(anios)) * paramEdad(edad) + 0.5;
-    return { monto: coef * sueldo, coef: coef, base: sueldo };
+  function pensionUrgente(sueldo, anios, edad, anio) {
+    var n = Math.floor(anios), coef = paramImpo(n) * paramEdad(edad) + 0.5, s = sbuNom(anio);
+    var c = con(coef * sueldo, minSbu(n) * s, maxSbu(n) * s);
+    return { monto: c.v, coef: coef, base: sueldo, tope: c.tope };
   }
-  function pensionComision(sueldo, anios, edad, anio) {
+  // mesesHoy: imposiciones que la persona ya tiene; se pagan con las reglas actuales y el resto con las nuevas
+  function pensionComision(sueldo, meses, edad, anio, mesesHoy) {
+    var n = Math.floor(meses / 12);
     var ex = ext('T', edad, anio), e70 = ext('T', 70, anio);
-    var coef = ((Math.floor(anios) / ex) / (40 / e70)) * 0.60;
-    var basica = 0.5 * sbuNom(anio);
-    return { monto: coef * sueldo + basica, coef: coef, base: sueldo, basica: basica };
+    var coef = ((n / ex) / (40 / e70)) * 0.60;
+    var basica = 0.5 * sbuNom(anio), nueva = coef * sueldo + basica, vieja = coefBase(n) * sueldo;
+    var hoy = Math.max(mesesHoy, 0), w = meses > 0 ? (meses - hoy) / meses : 1;
+    var p = meses > 0 ? (hoy * vieja + (meses - hoy) * nueva) / meses : nueva;
+    var max = 2500 * ipcNom(anio) / ipcNom(BASE);
+    return { monto: Math.min(p, max), coef: coef, base: sueldo, basica: basica, peso: w, tope: p > max ? 'máxima' : '' };
   }
 
   // ---------- búsqueda del primer año en que cumple ----------
@@ -140,10 +152,10 @@
   }
   function calcula(esc, r, d) {
     var anios = (r.meses + r.extra) / 12, p;
-    if (r.reglas === 'actual') p = pensionActual(d.sueldo, anios);
+    if (r.reglas === 'actual') p = pensionActual(d.sueldo, anios, r.anio);
     else if (r.reglas === 'integral') p = pensionIntegral(d.sueldo, anios, r.edad, r.anio);
-    else if (r.reglas === 'urgente') p = pensionUrgente(d.sueldo, anios, r.edad);
-    else p = pensionComision(d.sueldo, anios, r.edad, r.anio);
+    else if (r.reglas === 'urgente') p = pensionUrgente(d.sueldo, anios, r.edad, r.anio);
+    else p = pensionComision(d.sueldo, r.meses + r.extra, r.edad, r.anio, Math.round(d.anios * 12));
     return { esc: esc, ok: true, r: r, p: p };
   }
 
@@ -217,11 +229,11 @@
     pension: ['Pensión al mes', '<p>Es el dinero que recibiría cada mes cuando se jubile.</p><ul><li>Se calcula como un porcentaje del sueldo que usted ingresó. En la propuesta de la Comisión se suma además medio sueldo básico del año en que se jubila.</li><li>Además de las 12 pensiones, cada año se pagan la <b>décima tercera</b> (una pensión más en diciembre) y la <b>décima cuarta</b> (un sueldo básico más).</li></ul>'],
     porcentaje: ['¿Qué parte de su sueldo recibiría?', '<p>Compara la pensión con su sueldo de hoy. Por ejemplo, 70 % significa que de cada USD 100 que gana hoy, recibiría USD 70 al mes como jubilado.</p>'],
     minima: ['Pensión mínima y máxima', '<p>Ninguna pensión puede ser menor que un valor mínimo ni mayor que un valor máximo. Si el cálculo da un valor muy bajo, se paga el mínimo; si da uno muy alto, se paga el máximo.</p>'],
-    sbu: ['Sueldo básico ese año', '<p>Es el sueldo mínimo legal proyectado para el año en que se jubilaría con cada propuesta. El sueldo básico sube cada año, así que el de su año de jubilación será mayor que el de hoy (USD ' + P.sbu_base + ' en 2026).</p><p>Úselo como referencia: el sueldo que ingresa debe ser el que espera tener <b>cuando se jubile</b>, y normalmente no debería ser menor que este valor.</p>'],
+    sbu: ['Sueldo básico y canasta ese año', '<p>Son el sueldo mínimo legal (SBU) y la canasta familiar básica proyectados para el año en que se jubilaría con cada propuesta. Con ellos se calculan las pensiones mínimas y máximas.</p><p> El sueldo básico sube cada año, así que el de su año de jubilación será mayor que el de hoy (USD ' + P.sbu_base + ' en 2026).</p><p>Úselo como referencia: el sueldo que ingresa debe ser el que espera tener <b>cuando se jubile</b>, y normalmente no debería ser menor que este valor.</p>'],
     aporte: ['Su aporte al mes', '<p>Es lo que se descuenta de su sueldo cada mes para el seguro de pensiones (IVM), calculado con el porcentaje que tendría el año en que se jubila.</p><ul><li>Su empleador también aporta otro porcentaje.</li><li>En la reforma integral, el Estado también aporta un porcentaje fijo.</li><li>Los porcentajes de las reformas suben de a poco desde 2028.</li></ul>'],
     promedio: ['Años que se promedian', '<p>La pensión se calcula sobre el promedio de sus <b>mejores sueldos</b>. Esta fila dice cuántos años de sueldo entran en ese promedio.</p><p>Hoy son los 5 mejores años. Con las reformas, el número de años aumenta poco a poco, así que el promedio se parece más a su sueldo de toda la vida.</p>'],
     fondo: ['¿Cómo estaría el fondo?', '<p>Las pensiones se pagan con un fondo común del IESS. Esta parte muestra, según las proyecciones del estudio actuarial, cómo estaría ese fondo el año en que usted se jubila y 20 años después.</p><ul><li><b>Lo que entra cubre:</b> qué parte de las pensiones se paga con los aportes y otros ingresos de ese año.</li><li><b>Reservas:</b> para cuántos años de pensiones alcanzaría el dinero ahorrado. Si se acaba, el fondo ya no tendría reservas.</li><li><b>Afiliados por pensionista:</b> cuántas personas aportan por cada jubilado. Solo está proyectado para las reglas actuales.</li></ul><p>El estudio proyecta hasta 2064.</p>'],
-    transicion: ['Mezcla de reglas (transición)', '<p>En la propuesta de la Comisión, los años que usted aportó antes de 2028 se pagan con las reglas actuales y los años que aporte después, con las nuevas. Su pensión es una mezcla de las dos, según cuántos años aportó en cada etapa.</p>']
+    transicion: ['Mezcla de reglas (transición)', '<p>En la propuesta de la Comisión, los aportes que usted ya tiene hoy se pagan con las reglas actuales y los años que aporte después, con las nuevas. Su pensión es una mezcla de las dos, según cuántos años aportó en cada etapa.</p>']
   };
   function abreGlosario(term) {
     var g = GL[term]; if (!g) return;
@@ -316,10 +328,10 @@
       var n = mejoresAnios(x.esc.id, x.r.anio, Math.floor((x.r.meses + x.r.extra) / 12));
       return '<b class="sim-cmed">' + n + (n === 1 ? ' año' : ' años') + '</b><span class="sim-csub">sus mejores sueldos</span>';
     });
-    var fSbu = fila(th('Sueldo básico ese año', 'sbu'), function (x) {
+    var fSbu = fila(th('Sueldo básico y canasta ese año', 'sbu'), function (x) {
       if (!x.ok) return '';
       var v = sbuNom(x.r.anio);
-      return '<b class="sim-cmed">' + usd(v) + '</b><span class="sim-csub">en ' + x.r.anio + '</span>' + (d.sueldo < v ? chip('peor', 'su sueldo es menor') : '');
+      return '<b class="sim-cmed">' + usd(v) + '</b><span class="sim-csub">sueldo básico ' + x.r.anio + '</span><span class="sim-csub">canasta básica: ' + usd(cfbNom(x.r.anio)) + '</span>' + (d.sueldo < v ? chip('peor', 'su sueldo es menor') : '');
     });
     var hayNotas = false;
     var fNot = fila('Para tener en cuenta', function (x) {
@@ -328,6 +340,7 @@
       if (r.extra) notas.push('+' + r.extra + ' meses por hijos.');
       if (r.primero && r.primero.anio < r.anio) notas.push('Podría desde ' + r.primero.anio + ' (' + r.primero.edad + ' años).');
       if (x.p.tope) notas.push('Recibe la pensión ' + x.p.tope + '.');
+      if (x.p.peso !== undefined && x.p.peso < 1) notas.push('Mezcla reglas actuales y nuevas.');
       if (x.esc.id !== 'actual' && r.anio < REF) notas.push('Se jubila antes de 2028: aplican las reglas actuales.');
       if (notas.length) hayNotas = true;
       return notas.length ? '<span class="sim-cnota">' + notas.join('<br>') + '</span>' : '<span class="sim-cnada">—</span>';
@@ -392,11 +405,11 @@
       }; };
       var frase = function (x) {
         if (!x.ok) return '';
-        var pr = prima(x.esc.id, x.r.anio), f = fondoEn(CLAVE_FONDO[x.esc.id], Math.min(x.r.anio, FIN_FONDO)), t = [];
+        var a20 = Math.min(x.r.anio + 20, FIN_FONDO), pr = prima(x.esc.id, x.r.anio), f = fondoEn(CLAVE_FONDO[x.esc.id], a20), t = [];
         if (pr) t.push((x.esc.id === 'actual' || x.r.anio < REF || pr[0] === (prima(x.esc.id, BASE) || [])[0] ? 'Pagaría ' : 'Llegaría a pagar ') + 'el ' + pct(pr[0], 2) + ' de su sueldo.');
-        if (x.esc.id === 'actual') { var dm = demoEn(x.r.anio); if (dm && x.r.anio <= FIN_FONDO) t.push('Habría ' + dm.toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' afiliados aportando por cada pensionista.'); }
+        if (x.esc.id === 'actual') { var dm = demoEn(a20); if (dm) t.push('Habría ' + dm.toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' afiliados aportando por cada pensionista.'); }
         if (f) {
-          t.push('Lo que entra al fondo pagaría el ' + Math.round(f.cubre * 100) + ' % de las pensiones.');
+          t.push('En ' + a20 + ', lo que entra al fondo pagaría el ' + Math.round(f.cubre * 100) + ' % de las pensiones.');
           t.push(f.reservas > 0 ? 'El fondo tendría reservas para ' + f.reservas.toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' años de pensiones.' : 'El fondo ya no tendría reservas.');
         }
         return '<span class="sim-cnota">' + t.join(' ') + '</span>';
@@ -411,7 +424,7 @@
         filaF('Lo que entra cubre', cubre(0)) + filaF('Reservas del fondo', reserva(0)) +
         '<tr class="sim-fgrupo"><th colspan="' + (res.length + 1) + '">20 años después de jubilarse</th></tr>' +
         filaF('Lo que entra cubre', cubre(20)) + filaF('Reservas del fondo', reserva(20)) +
-        '<tr class="sim-fgrupo"><th colspan="' + (res.length + 1) + '">En resumen, al jubilarse</th></tr>' + filaF('', frase) + '</tbody></table></div>';
+        '<tr class="sim-fgrupo"><th colspan="' + (res.length + 1) + '">En resumen, 20 años después de jubilarse</th></tr>' + filaF('', frase) + '</tbody></table></div>';
       var movilF = '<div class="sim-movil sim-cmp-m">' + res.map(function (x) {
         return '<div class="sim-mv"' + col(x) + '><div class="sim-mv-t"><span class="esc-dot" style="background:' + x.esc.color + '"></span>' + x.esc.nombre + '</div>' + (x.ok ? frase(x) : '<span class="sim-cnada">—</span>') + '</div>';
       }).join('') + '</div>';

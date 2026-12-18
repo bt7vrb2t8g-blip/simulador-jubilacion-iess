@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/simulador.css?v=29">
+<link rel="stylesheet" href="css/simulador.css?v=30">
 </head>
 <body>
 <header class="topbar">
@@ -95,17 +95,17 @@
         <h3>Edad de jubilación y años de aporte</h3>
         <p>Para cada propuesta se usa la tabla de imposiciones (meses de aporte) requeridas por edad, de 55 a 99 años, y por año, de 2024 a 2099, elaborada por la Dirección Actuarial, de Investigación y Estadística (DAIE). Desde la edad actual (o desde los 55 años) se suman 12 imposiciones por año hasta alcanzar lo que pide la tabla. Ese momento es el año y la edad de jubilación. Una celda vacía significa que a esa edad y en ese año ya no es posible jubilarse con esa propuesta.</p>
         <h3>Pensión con las reglas actuales</h3>
-        <p>Sueldo × un porcentaje que sube con los años de aporte: 43,75 % con 5 años y 1,25 puntos más por año hasta 35; 83,25 %, 86,05 %, 89,70 % y 94,30 % con 36 a 39 años; 100 % con 40 y 1,25 puntos más por año adicional. Fuente: R/Comparacion_v2.R (tabla 3.15 del estudio IVM 2024).</p>
+        <p>Sueldo × un porcentaje que sube con los años de aporte: 43,75 % con 5 años y 1,25 puntos más por año hasta 35; 83,25 %, 86,05 %, 89,70 % y 94,30 % con 36 a 39 años; 100 % con 40 y 1,25 puntos más por año adicional. Pensión mínima de 50 % a 100 % y máxima de 2,5 a 5,5 sueldos básicos del año de jubilación, según los años de aporte. Fuente: R/Comparacion_v3.R (tabla 3.15 del estudio IVM 2024).</p>
         <h3>Pensión con la reforma integral</h3>
-        <p>Sueldo × (50 % + factor de aportes × factor de edad × factor de ingreso × factor de envejecimiento). El factor de ingreso compara el sueldo con la canasta familiar básica del año anterior a la jubilación. El de envejecimiento usa la relación entre personas de 20 a 64 años y de 65 o más del año anterior; mientras llegan los datos de población de la DAIE, se usan las proyecciones de la ONU (World Population Prospects 2024). A las madres se les suman 6 meses de aportes por hijo, hasta 18. Fuente: R/Comparacion_v2.R.</p>
+        <p>Sueldo × (50 % + factor de aportes × factor de edad × factor de ingreso × factor de envejecimiento), con un máximo de 85 %. El sueldo se limita entre 25 % y 300 % de la canasta familiar básica, y la pensión entre 15 % o 25 % y 250 % de la canasta, del año de jubilación. El factor de ingreso compara el sueldo con la canasta del año anterior a la jubilación. El de envejecimiento usa la relación entre personas de 20 a 64 años y de 65 o más del año anterior (Poblacion, DAIE). A las madres se les suman 6 meses de aportes por hijo, hasta 18. Fuente: R/Comparacion_v3.R.</p>
         <h3>Pensión con la reforma urgente</h3>
-        <p>Sueldo × (50 % + factor de aportes × factor de edad), con los mismos factores de la reforma integral. Fuente: R/Comparacion_v2.R.</p>
+        <p>Sueldo × (50 % + factor de aportes × factor de edad), con los mismos factores de la reforma integral, y las pensiones mínimas y máximas actuales. Fuente: R/Comparacion_v3.R.</p>
         <h3>Pensión con la propuesta de la Comisión</h3>
-        <p>Medio sueldo básico del año de jubilación + sueldo × 60 % × (años de aporte ÷ esperanza de vida a la edad de jubilación) ÷ (40 ÷ esperanza de vida a los 70 años). La esperanza de vida es la de pensionistas de vejez de la tabla dinámica de mortalidad del IESS (ambos sexos), del año de jubilación. Fuente: R/Comparacion_v2.R.</p>
+        <p>Medio sueldo básico del año de jubilación + sueldo × 60 % × (años de aporte ÷ esperanza de vida a la edad de jubilación) ÷ (40 ÷ esperanza de vida a los 70 años). La esperanza de vida es la de pensionistas de vejez de la tabla dinámica de mortalidad del IESS (ambos sexos), del año de jubilación. Los aportes que la persona ya tiene hoy se pagan con las reglas actuales y los futuros con las nuevas, en proporción a los meses de cada parte. Máximo de USD 2.500 de 2026, ajustado por inflación. Fuente: R/Comparacion_v3.R.</p>
         <h3>Supuestos</h3>
         <ul>
           <li>La pensión se calcula sobre el sueldo que la persona ingresa. El sueldo básico y la canasta son los proyectados para cada año (valores nominales, salarios.RData).</li>
-          <li>Como en el R, no se aplican décimos, pensiones mínimas ni máximas, ni transición entre reglas, y cada escenario usa su propia fórmula desde el primer año.</li>
+          <li>Las reformas se aplican desde 2028; quien se jubila antes recibe la pensión con las reglas actuales.</li>
           <li>Aporta todos los meses desde hoy hasta jubilarse.</li>
           <li>Los años de cobro de pensión son la esperanza de vida de la tabla dinámica de mortalidad del IESS (pensionistas de vejez; de 55 a 59 años, afiliados), por sexo y año.</li>
           <li>No incluye jubilaciones especiales, por discapacidad o invalidez, ni la suma de aportes de otros sistemas.</li>
@@ -117,7 +117,7 @@
 </div>
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
 <script src="js/vendor/echarts.min.js" defer></script>
-<script src="data/simulador.js?v=4" defer></script>
-<script src="js/simulador.js?v=29" defer></script>
+<script src="data/simulador.js?v=5" defer></script>
+<script src="js/simulador.js?v=30" defer></script>
 </body>
 </html>

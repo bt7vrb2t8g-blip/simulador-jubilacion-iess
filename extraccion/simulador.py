@@ -110,7 +110,9 @@ datos['ext'] = {}
 for r in lee('esperanza_vida_iess.csv'):
     datos['ext'].setdefault(r['sexo'], {}).setdefault(int(r['edad']), {})[int(r['anio'])] = round(float(r['ext']), 4)
 # Sueldo básico y canasta familiar nominales por año (salarios.RData), como en Comparacion.R
-datos['nominal'] = {int(r['anio']): [float(r['sbu']), float(r['cfb'])] for r in lee('sbu_cfb_nominal.csv')}
+datos['nominal'] = {int(r['anio']): [float(r['sbu']), float(r['cfb']), float(r['ipc'])] for r in lee('sbu_cfb_nominal.csv')}
+# Relación de soporte de la DAIE: Poblacion (salarios.RData), edades 20-64 sobre 65-100
+datos['soporte_iess'] = {int(r['anio']): float(r['relacion_20_64_sobre_65_mas']) for r in lee('soporte_iess.csv')}
 for r in lee('fondo_ivm.csv'):
     datos['fondo'].setdefault(r['escenario'], {})[int(r['anio'])] = [
         round(float(r['ingresos_usd'])), round(float(r['egresos_usd'])), round(float(r['reserva_usd']))]
