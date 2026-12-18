@@ -7,7 +7,6 @@
   var BASE = P.anio_base, REF = P.inicio_reforma;
   var INF = P.inflacion / 100;
   var G_SBU = (1 + P.crecimiento_sbu / 100) / (1 + INF) - 1; // crecimiento real del SBU
-  var CFBC = P.cfbc_base; // la canasta se mueve con la inflación: constante en dólares de 2026
   var EDAD_MAX = 99;
 
   var ESC = [
@@ -213,7 +212,7 @@
   }
   // ---------- glosario: textos de las ventanas de "más información" ----------
   var GL = {
-    referencial: ['¿Por qué es un cálculo aproximado?', '<p>Para hacer el cálculo suponemos cosas que en la vida real pueden cambiar:</p><ul><li>Que usted aporta al IESS <b>todos los meses</b> desde hoy hasta jubilarse, sin quedarse sin empleo.</li><li>Que su sueldo <b>alcanza para comprar lo mismo</b> que hoy durante toda su vida laboral.</li><li>Que las propuestas se aprueban <b>tal como están escritas</b> en el estudio. En la realidad pueden cambiar en la Asamblea.</li></ul><p>El valor oficial solo lo calcula el IESS cuando usted pide su jubilación.</p>'],
+    referencial: ['¿Por qué es un cálculo aproximado?', '<p>Para hacer el cálculo suponemos cosas que en la vida real pueden cambiar:</p><ul><li>Que usted aporta al IESS <b>todos los meses</b> desde hoy hasta jubilarse, sin quedarse sin empleo.</li><li>Que el sueldo que usted ingresa es el que tendrá <b>cuando se jubile</b>. El sueldo básico y la canasta son los proyectados por el IESS para ese año.</li><li>Que las propuestas se aprueban <b>tal como están escritas</b> en el estudio. En la realidad pueden cambiar en la Asamblea.</li></ul><p>El valor oficial solo lo calcula el IESS cuando usted pide su jubilación.</p>'],
     sexo: ['¿Por qué le preguntamos si es mujer u hombre?', '<p>En promedio, las mujeres viven más años que los hombres. Una de las propuestas (la de la Comisión) usa esos años de vida para calcular la pensión.</p><p>Además, la reforma integral reconoce a las madres tiempo de aportes extra por cada hijo.</p>'],
     desde: ['¿Desde qué año quiere jubilarse?', '<p>Si elige <b>"Lo antes posible"</b>, calculamos el primer año en que usted cumpliría los requisitos de cada propuesta.</p><p>Si elige un año, calculamos su jubilación desde ese año, siempre que para entonces ya cumpla los requisitos. Seguir aportando más años puede subir su pensión.</p>'],
     aportes: ['¿Qué son los años de aporte?', '<p>Es el tiempo que usted ha pagado al IESS. Cada mes que trabaja con afiliación, se descuenta un porcentaje de su sueldo para el IESS: eso es un <b>aporte</b> (también se le llama <b>imposición</b>).</p><p>Por ejemplo, 12 meses de aportes = 1 año de aportes. Puede revisar cuántos tiene en su <b>historia laboral</b>, en la página web del IESS, con su número de cédula y clave.</p>'],
