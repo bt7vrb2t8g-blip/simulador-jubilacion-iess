@@ -100,7 +100,7 @@
   // Igual que R/Comparacion.R: desde los 55 años (o la edad actual), suma 12 imposiciones por año
   // hasta que alcanza la tabla del escenario. La pensión usa las reglas de cálculo de cada
   // propuesta desde 2028; antes de ese año, las actuales.
-  function reglasPension(esc) { return esc; } // como en el R: cada escenario usa su fórmula
+  function reglasPension(esc, anio) { return (esc === 'actual' || anio < REF) ? 'actual' : esc; } // reformas desde 2028
   function credito(d, reglas) { return (reglas === 'integral' && d.sexo === 'M') ? Math.min(d.hijos * P.meses_por_hijo, P.meses_hijos_max) : 0; }
   function simula(d) {
     var mesesHoy = Math.round(d.anios * 12);
@@ -217,6 +217,7 @@
     pension: ['Pensión al mes', '<p>Es el dinero que recibiría cada mes cuando se jubile.</p><ul><li>Se calcula como un porcentaje del sueldo que usted ingresó. En la propuesta de la Comisión se suma además medio sueldo básico del año en que se jubila.</li><li>Además de las 12 pensiones, cada año se pagan la <b>décima tercera</b> (una pensión más en diciembre) y la <b>décima cuarta</b> (un sueldo básico más).</li></ul>'],
     porcentaje: ['¿Qué parte de su sueldo recibiría?', '<p>Compara la pensión con su sueldo de hoy. Por ejemplo, 70 % significa que de cada USD 100 que gana hoy, recibiría USD 70 al mes como jubilado.</p>'],
     minima: ['Pensión mínima y máxima', '<p>Ninguna pensión puede ser menor que un valor mínimo ni mayor que un valor máximo. Si el cálculo da un valor muy bajo, se paga el mínimo; si da uno muy alto, se paga el máximo.</p>'],
+    sbu: ['Sueldo básico ese año', '<p>Es el sueldo mínimo legal proyectado para el año en que se jubilaría con cada propuesta. El sueldo básico sube cada año, así que el de su año de jubilación será mayor que el de hoy (USD ' + P.sbu_base + ' en 2026).</p><p>Úselo como referencia: el sueldo que ingresa debe ser el que espera tener <b>cuando se jubile</b>, y normalmente no debería ser menor que este valor.</p>'],
     aporte: ['Su aporte al mes', '<p>Es lo que se descuenta de su sueldo cada mes para el seguro de pensiones (IVM), calculado con el porcentaje que tendría el año en que se jubila.</p><ul><li>Su empleador también aporta otro porcentaje.</li><li>En la reforma integral, el Estado también aporta un porcentaje fijo.</li><li>Los porcentajes de las reformas suben de a poco desde 2028.</li></ul>'],
     promedio: ['Años que se promedian', '<p>La pensión se calcula sobre el promedio de sus <b>mejores sueldos</b>. Esta fila dice cuántos años de sueldo entran en ese promedio.</p><p>Hoy son los 5 mejores años. Con las reformas, el número de años aumenta poco a poco, así que el promedio se parece más a su sueldo de toda la vida.</p>'],
     fondo: ['¿Cómo estaría el fondo?', '<p>Las pensiones se pagan con un fondo común del IESS. Esta parte muestra, según las proyecciones del estudio actuarial, cómo estaría ese fondo el año en que usted se jubila y 20 años después.</p><ul><li><b>Lo que entra cubre:</b> qué parte de las pensiones se paga con los aportes y otros ingresos de ese año.</li><li><b>Reservas:</b> para cuántos años de pensiones alcanzaría el dinero ahorrado. Si se acaba, el fondo ya no tendría reservas.</li><li><b>Afiliados por pensionista:</b> cuántas personas aportan por cada jubilado. Solo está proyectado para las reglas actuales.</li></ul><p>El estudio proyecta hasta 2064.</p>'],
@@ -315,6 +316,11 @@
       var n = mejoresAnios(x.esc.id, x.r.anio, Math.floor((x.r.meses + x.r.extra) / 12));
       return '<b class="sim-cmed">' + n + (n === 1 ? ' año' : ' años') + '</b><span class="sim-csub">sus mejores sueldos</span>';
     });
+    var fSbu = fila(th('Sueldo básico ese año', 'sbu'), function (x) {
+      if (!x.ok) return '';
+      var v = sbuNom(x.r.anio);
+      return '<b class="sim-cmed">' + usd(v) + '</b><span class="sim-csub">en ' + x.r.anio + '</span>' + (d.sueldo < v ? chip('peor', 'su sueldo es menor') : '');
+    });
     var hayNotas = false;
     var fNot = fila('Para tener en cuenta', function (x) {
       if (!x.ok) return '';
@@ -322,11 +328,12 @@
       if (r.extra) notas.push('+' + r.extra + ' meses por hijos.');
       if (r.primero && r.primero.anio < r.anio) notas.push('Podría desde ' + r.primero.anio + ' (' + r.primero.edad + ' años).');
       if (x.p.tope) notas.push('Recibe la pensión ' + x.p.tope + '.');
+      if (x.esc.id !== 'actual' && r.anio < REF) notas.push('Se jubila antes de 2028: aplican las reglas actuales.');
       if (notas.length) hayNotas = true;
       return notas.length ? '<span class="sim-cnota">' + notas.join('<br>') + '</span>' : '<span class="sim-cnada">—</span>';
     }, 'sim-cnotas');
     var tabla = '<div class="sim-cmp-wrap"><table class="sim-cmp"><thead><tr><th class="sim-cvacia"><span class="sr-only">Dato</span></th>' + cab + '</tr></thead><tbody>' +
-      fEdad + fReq + fPen + fApo + fMej + (hayNotas ? fNot : '') + '</tbody></table></div>';
+      fEdad + fReq + fPen + fSbu + fApo + fMej + (hayNotas ? fNot : '') + '</tbody></table></div>';
     var movil = '<div class="sim-movil sim-cmp-m">' + res.map(function (x) {
       var t = '<div class="sim-mv-t"><span class="esc-dot" style="background:' + x.esc.color + '"></span>' + x.esc.nombre + '</div>';
       if (!x.ok) return '<div class="sim-mv"' + col(x) + '>' + t + no + '</div>';
@@ -411,12 +418,14 @@
       return '<div class="card sim-res-card sim-fondo-card"><h2 class="sim-sec"><span class="paso">3</span> ¿Cómo estaría el fondo de pensiones? ' + info('fondo', 'el fondo de pensiones') + '</h2>' +
         '<p class="sim-fintro">Según las proyecciones del estudio actuarial, que llegan hasta ' + FIN_FONDO + '.</p>' + tablaF + movilF + legal + '</div>';
     }
+    var ref = $('sbu-ref');
+    if (ref) ref.innerHTML = base.ok ? 'Use el sueldo que espera tener al jubilarse. Referencia: el sueldo básico sería de <b>' + usd(sbuNom(base.r.anio)) + '</b> en ' + base.r.anio + '.' : 'Use el sueldo que espera tener al jubilarse.';
     var pedido = d.desde && d.desde > BASE ? ' (desde ' + d.desde + ')' : '';
     out.innerHTML = ''+
       '<div class="card sim-res-card"><h2 class="sim-sec"><span class="paso">2</span> Su resultado' + pedido + '</h2>' +
       general() + tabla + movil +
       '</div>' +
-      '<p class="sim-supuestos"><strong>Supuestos:</strong> aporta todos los meses hasta jubilarse; edad a diciembre de 2026; pensión calculada sobre el sueldo que ingresó; sueldo básico y canasta del año de jubilación.</p>' +
+      '<p class="sim-supuestos"><strong>Supuestos:</strong> aporta todos los meses hasta jubilarse; edad a diciembre de 2026; el sueldo que ingresa es el que tendrá al jubilarse; el sueldo básico y la canasta son los proyectados para ese año.</p>' +
       fondo();
     anima(out);
     dibuja(d, res);

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/simulador.css?v=28">
+<link rel="stylesheet" href="css/simulador.css?v=29">
 </head>
 <body>
 <header class="topbar">
@@ -36,7 +36,7 @@
         <div class="sim-campo"><label for="anios">¿Cuántos años ha aportado? <button type="button" class="info" data-term="aportes" aria-label="¿Qué son los años de aporte?">?</button></label>
           <div class="sim-dual"><input id="anios-r" type="range" min="0" max="50" step="0.5" aria-label="Años de aporte (deslizar)"><input id="anios" type="number" inputmode="decimal" min="0" max="75" step="0.5" value="15"></div></div>
         <div class="sim-campo"><label for="sueldo">¿Con qué sueldo espera jubilarse? (USD) <button type="button" class="info" data-term="sueldo" aria-label="¿Qué sueldo debo poner?">?</button></label>
-          <div class="sim-dual"><input id="sueldo-r" type="range" min="482" max="5000" step="10" aria-label="Sueldo (deslizar)"><input id="sueldo" type="number" inputmode="decimal" min="1" step="10" value="900"></div><span id="sbu-hoy" hidden></span></div>
+          <div class="sim-dual"><input id="sueldo-r" type="range" min="482" max="5000" step="10" aria-label="Sueldo (deslizar)"><input id="sueldo" type="number" inputmode="decimal" min="1" step="10" value="1500"></div><span id="sbu-hoy" hidden></span><small id="sbu-ref" class="sim-ref"></small></div>
         <div class="sim-campo"><label for="desde">¿Desde qué año quiere jubilarse? <button type="button" class="info" data-term="desde" aria-label="¿Qué significa el año de jubilación?">?</button></label>
           <select id="desde"></select></div>
         <div class="sim-campo" id="hijos-fila"><label for="hijos">¿Cuántos hijos tiene? <button type="button" class="info" data-term="hijos" aria-label="¿Por qué se preguntan los hijos?">?</button></label>
@@ -118,6 +118,6 @@
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
 <script src="js/vendor/echarts.min.js" defer></script>
 <script src="data/simulador.js?v=4" defer></script>
-<script src="js/simulador.js?v=28" defer></script>
+<script src="js/simulador.js?v=29" defer></script>
 </body>
 </html>
