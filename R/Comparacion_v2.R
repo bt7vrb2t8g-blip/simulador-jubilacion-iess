@@ -92,11 +92,12 @@ while( EdadImposicionesBase[ i, j ] > aB ){
 }
 reqB = EdadImposicionesBase[ i, j ]
 nMAB = 5
-coefB = ifelse( aB <= 35, 0.4375 + ( floor( aB / 12 ) - 5 ) * 0.0125,
-                ifelse( aB == 36, 0.8325,
-                        ifelse( aB == 37, 0.8605,
-                                ifelse( aB == 38, 0.8970,
-                                        ifelse( aB == 39, 0.9430, 1 + ( floor( aB / 12 ) - 40 ) * 0.0125 ) ) ) ) )
+nB = floor( aB / 12 ) # corregido: años de aporte (antes se comparaba aB, que está en meses)
+coefB = ifelse( nB <= 35, 0.4375 + ( nB - 5 ) * 0.0125,
+                ifelse( nB == 36, 0.8325,
+                        ifelse( nB == 37, 0.8605,
+                                ifelse( nB == 38, 0.8970,
+                                        ifelse( nB == 39, 0.9430, 1 + ( nB - 40 ) * 0.0125 ) ) ) ) )
 salB = sal
 pensB = coefB * salB
 
@@ -146,7 +147,7 @@ nMAI = ifelse( tI <= 2027, 5,
                                ifelse( tI == 2030, 20,
                                        ifelse( tI == 2031, 25, 25 + tI - 2031 ) ) ) ) )
 nMAI = min( floor( aI / 12 ), nMAI )
-paramImpo = round( ( 0.5 + ( 0.8 - 0.5 ) / ( 1 + exp( -0.1385 * ( aI - 25 ) ) ) ) - 0.5 , 4 )
+paramImpo = round( ( 0.5 + ( 0.8 - 0.5 ) / ( 1 + exp( -0.1385 * ( floor( aI / 12 ) - 25 ) ) ) ) - 0.5 , 4 ) # corregido: años, no meses
 paramEdad = round( ( 0.8 + ( 1.2 - 0.8 ) / ( 1 + exp( -0.4 * ( xI - 65 ) ) ) ), 4 )
 paramIngr = round( ( 1.2 + ( 0.8 - 1.2 ) / ( 1 + exp( -8 * ( floor( 20 * sal / max( CFB[ as.character( tI - 1 ), , , ] ) ) / 20 - 1 ) ) ) ), 4 )
 paramRSop = round( ( 0.8 + ( 1.2 - 0.8 ) / ( 1 + exp( -2 * ( floor( 10 * sum( Poblacion[ as.character( tI - 1 ), 20:64, , ] ) / sum( Poblacion[ as.character( tI - 1 ), 65:100, , ] ) ) / 10 - 4 ) ) ) ), 4 ) 
@@ -195,8 +196,8 @@ while( EdadImposicionesUrgente[ i, j ] > aU ){
 }
 reqU = EdadImposicionesUrgente[ i, j ]
 nMAU = min( floor( aU / 12 ),  ifelse( tU <= 2027, 5, 5 + tU - 2027 ) )
-paramImpo = round( ( 0.5 + ( 0.8 - 0.5 ) / ( 1 + exp( -0.1385 * ( aI - 25 ) ) ) ) - 0.5 , 4 )
-paramEdad = round( ( 0.8 + ( 1.2 - 0.8 ) / ( 1 + exp( -0.4 * ( xI - 65 ) ) ) ), 4 )
+paramImpo = round( ( 0.5 + ( 0.8 - 0.5 ) / ( 1 + exp( -0.1385 * ( floor( aU / 12 ) - 25 ) ) ) ) - 0.5 , 4 ) # corregido: aU en años (antes aI)
+paramEdad = round( ( 0.8 + ( 1.2 - 0.8 ) / ( 1 + exp( -0.4 * ( xU - 65 ) ) ) ), 4 ) # corregido: xU (antes xI)
 coefU = paramImpo * paramEdad + 0.5
 salU = sal
 pensU = coefU * salU

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/estilo.css?v=1">
-<link rel="stylesheet" href="css/simulador.css?v=27">
+<link rel="stylesheet" href="css/simulador.css?v=28">
 </head>
 <body>
 <header class="topbar">
@@ -35,7 +35,7 @@
           <div class="sim-dual"><input id="edad-r" type="range" min="18" max="75" step="1" aria-label="Edad (deslizar)"><input id="edad" type="number" inputmode="numeric" min="18" max="90" step="1" value="45"></div></div>
         <div class="sim-campo"><label for="anios">¿Cuántos años ha aportado? <button type="button" class="info" data-term="aportes" aria-label="¿Qué son los años de aporte?">?</button></label>
           <div class="sim-dual"><input id="anios-r" type="range" min="0" max="50" step="0.5" aria-label="Años de aporte (deslizar)"><input id="anios" type="number" inputmode="decimal" min="0" max="75" step="0.5" value="15"></div></div>
-        <div class="sim-campo"><label for="sueldo">¿Cuánto gana al mes? (USD) <button type="button" class="info" data-term="sueldo" aria-label="¿Qué sueldo debo poner?">?</button></label>
+        <div class="sim-campo"><label for="sueldo">¿Con qué sueldo espera jubilarse? (USD) <button type="button" class="info" data-term="sueldo" aria-label="¿Qué sueldo debo poner?">?</button></label>
           <div class="sim-dual"><input id="sueldo-r" type="range" min="482" max="5000" step="10" aria-label="Sueldo (deslizar)"><input id="sueldo" type="number" inputmode="decimal" min="1" step="10" value="900"></div><span id="sbu-hoy" hidden></span></div>
         <div class="sim-campo"><label for="desde">¿Desde qué año quiere jubilarse? <button type="button" class="info" data-term="desde" aria-label="¿Qué significa el año de jubilación?">?</button></label>
           <select id="desde"></select></div>
@@ -95,19 +95,19 @@
         <h3>Edad de jubilación y años de aporte</h3>
         <p>Para cada propuesta se usa la tabla de imposiciones (meses de aporte) requeridas por edad, de 55 a 99 años, y por año, de 2024 a 2099, elaborada por la Dirección Actuarial, de Investigación y Estadística (DAIE). Desde la edad actual (o desde los 55 años) se suman 12 imposiciones por año hasta alcanzar lo que pide la tabla. Ese momento es el año y la edad de jubilación. Una celda vacía significa que a esa edad y en ese año ya no es posible jubilarse con esa propuesta.</p>
         <h3>Pensión con las reglas actuales</h3>
-        <p>Promedio de los 5 mejores años de sueldo × un porcentaje que sube con los años de aporte (43,75 % con 5 años, 75 % con 30, 100 % con 40). Hay pensiones mínimas y máximas según el sueldo básico y los años de aporte. Fuente: estudio actuarial IVM 2024, tabla 3.15 (p. 86).</p>
+        <p>Sueldo × un porcentaje que sube con los años de aporte: 43,75 % con 5 años y 1,25 puntos más por año hasta 35; 83,25 %, 86,05 %, 89,70 % y 94,30 % con 36 a 39 años; 100 % con 40 y 1,25 puntos más por año adicional. Fuente: R/Comparacion_v2.R (tabla 3.15 del estudio IVM 2024).</p>
         <h3>Pensión con la reforma integral</h3>
-        <p>Sueldo incluyendo décimos × un porcentaje entre 50 % y 85 % que sube con los años de aporte y la edad, y baja con el sueldo y con el envejecimiento del país. Mínimo de 15 % o 25 % y máximo de 250 % de la canasta básica. A las madres se les suman 6 meses de aportes por hijo, hasta 18. Fuente: medidas 10.3.3 a 10.3.7 (p. 437 a 454); población de Ecuador: ONU, World Population Prospects 2024.</p>
+        <p>Sueldo × (50 % + factor de aportes × factor de edad × factor de ingreso × factor de envejecimiento). El factor de ingreso compara el sueldo con la canasta familiar básica del año anterior a la jubilación. El de envejecimiento usa la relación entre personas de 20 a 64 años y de 65 o más del año anterior; mientras llegan los datos de población de la DAIE, se usan las proyecciones de la ONU (World Population Prospects 2024). A las madres se les suman 6 meses de aportes por hijo, hasta 18. Fuente: R/Comparacion_v2.R.</p>
         <h3>Pensión con la reforma urgente</h3>
-        <p>Sueldo incluyendo décimos × un porcentaje entre 50 % y 85 % según años de aporte y edad; se mantienen las pensiones mínimas y máximas actuales. Fuente: medidas 10.4.3 y 10.4.4 (p. 517 a 520).</p>
+        <p>Sueldo × (50 % + factor de aportes × factor de edad), con los mismos factores de la reforma integral. Fuente: R/Comparacion_v2.R.</p>
         <h3>Pensión con la propuesta de la Comisión</h3>
-        <p>Medio sueldo básico de 2028 + hasta 60 % del sueldo según los años de aporte frente a los años esperados de cobro (distintos para hombres y mujeres). Máximo de USD 2.500 de 2028. Quien ya aportaba combina las reglas actuales y las nuevas según los años en cada una. Fuente: p. 542 a 544.</p>
+        <p>Medio sueldo básico del año de jubilación + sueldo × 60 % × (años de aporte ÷ esperanza de vida a la edad de jubilación) ÷ (40 ÷ esperanza de vida a los 70 años). La esperanza de vida es la de pensionistas de vejez de la tabla dinámica de mortalidad del IESS (ambos sexos), del año de jubilación. Fuente: R/Comparacion_v2.R.</p>
         <h3>Supuestos</h3>
         <ul>
-          <li>Montos en dólares de 2026, sin inflación futura (inflación de 1,55 % y crecimiento del sueldo básico de 2,43 %, hipótesis del estudio, p. 51).</li>
-          <li>Aporta todos los meses desde hoy hasta jubilarse y su sueldo se mantiene igual en poder de compra.</li>
-          <li>Las reglas de cálculo de la pensión de cada reforma se aplican desde 2028.</li>
-          <li>Los años esperados de cobro por edad se estiman con los valores a los 60, 65 y 70 años publicados en el estudio (p. 429 y 59).</li>
+          <li>La pensión se calcula sobre el sueldo que la persona ingresa. El sueldo básico y la canasta son los proyectados para cada año (valores nominales, salarios.RData).</li>
+          <li>Como en el R, no se aplican décimos, pensiones mínimas ni máximas, ni transición entre reglas, y cada escenario usa su propia fórmula desde el primer año.</li>
+          <li>Aporta todos los meses desde hoy hasta jubilarse.</li>
+          <li>Los años de cobro de pensión son la esperanza de vida de la tabla dinámica de mortalidad del IESS (pensionistas de vejez; de 55 a 59 años, afiliados), por sexo y año.</li>
           <li>No incluye jubilaciones especiales, por discapacidad o invalidez, ni la suma de aportes de otros sistemas.</li>
         </ul>
       </div>
@@ -117,7 +117,7 @@
 </div>
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
 <script src="js/vendor/echarts.min.js" defer></script>
-<script src="data/simulador.js?v=3" defer></script>
-<script src="js/simulador.js?v=27" defer></script>
+<script src="data/simulador.js?v=4" defer></script>
+<script src="js/simulador.js?v=28" defer></script>
 </body>
 </html>

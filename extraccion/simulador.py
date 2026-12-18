@@ -104,6 +104,13 @@ datos = {
     'demografia': {int(r['anio']): [int(r['afiliados']), int(r['pensionistas'])] for r in lee('demografia_ivm.csv')},
     'primas': {},
 }
+# Esperanza de vida oficial (tabla dinámica IESS, SGO): pensionistas de vejez desde 60 años;
+# de 55 a 59 años, afiliados. ext[sexo][edad] = {año: años}
+datos['ext'] = {}
+for r in lee('esperanza_vida_iess.csv'):
+    datos['ext'].setdefault(r['sexo'], {}).setdefault(int(r['edad']), {})[int(r['anio'])] = round(float(r['ext']), 4)
+# Sueldo básico y canasta familiar nominales por año (salarios.RData), como en Comparacion.R
+datos['nominal'] = {int(r['anio']): [float(r['sbu']), float(r['cfb'])] for r in lee('sbu_cfb_nominal.csv')}
 for r in lee('fondo_ivm.csv'):
     datos['fondo'].setdefault(r['escenario'], {})[int(r['anio'])] = [
         round(float(r['ingresos_usd'])), round(float(r['egresos_usd'])), round(float(r['reserva_usd']))]
