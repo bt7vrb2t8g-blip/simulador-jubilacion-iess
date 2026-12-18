@@ -99,7 +99,7 @@
   function pensionComision(sueldo, meses, edad, anio, mesesHoy) {
     var n = Math.floor(meses / 12);
     var ex = ext('T', edad, anio), e70 = ext('T', 70, anio);
-    var coef = ((n / ex) / (40 / e70)) * 0.60;
+    var coef = Math.min(0.60, ((n / ex) / (40 / e70)) * 0.60); // hasta 60 % (estudio; el R no lo limita)
     var basica = 0.5 * sbuNom(anio), nueva = coef * sueldo + basica, vieja = coefBase(n) * sueldo;
     var hoy = Math.max(mesesHoy, 0), w = meses > 0 ? (meses - hoy) / meses : 1;
     var p = meses > 0 ? (hoy * vieja + (meses - hoy) * nueva) / meses : nueva;
