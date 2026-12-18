@@ -99,7 +99,17 @@ datos = {
     'soporte': {int(r['anio']): float(r['poblacion_20_64_sobre_65_mas']) for r in lee('soporte_ecuador_onu.csv')},
     'ev': EV,
     'gompertz': {'b': B, 'a': A},
+    # Complemento (estructura Simulador.xlsx): fondo, demografía y primas por escenario
+    'fondo': {},
+    'demografia': {int(r['anio']): [int(r['afiliados']), int(r['pensionistas'])] for r in lee('demografia_ivm.csv')},
+    'primas': {},
 }
+for r in lee('fondo_ivm.csv'):
+    datos['fondo'].setdefault(r['escenario'], {})[int(r['anio'])] = [
+        round(float(r['ingresos_usd'])), round(float(r['egresos_usd'])), round(float(r['reserva_usd']))]
+for r in lee('primas_ivm.csv'):
+    datos['primas'].setdefault(r['escenario'], {})[int(r['anio'])] = [
+        float(r['trabajador']), float(r['empleador']), float(r['estado']) if r['estado'] else None]
 
 salida = os.path.join(RAIZ, 'sitio', 'data', 'simulador.js')
 with open(salida, 'w', encoding='utf-8') as f:

@@ -1,0 +1,279 @@
+
+#####
+# load( paste0( parametros$RData_dem, 'proyecciones_2024.RData' ) )
+# 
+# S21B = S21
+# B2179B = B2179
+# S22B = S22
+# B2279B = B2279
+# S23B = S23
+# B2379B = B2379
+# S27B = S27
+# B2779B = B2779
+# 
+# load( paste0( parametros$RData_dem, 'proyeccionesSinCurso160_2024.RData' ) )
+# 
+# S21I = S21
+# B2179I = B2179
+# S22I = S22
+# B2279I = B2279
+# S23I = S23
+# B2379I = B2379
+# S27I = S27
+# B2779I = B2779
+# 
+# load( paste0( parametros$RData_dem, 'proyeccionesUrgente_2024.RData' ) )
+# 
+# S21U = S21
+# B2179U = B2179
+# S22U = S22
+# B2279U = B2279
+# S23U = S23
+# B2379U = B2379
+# S27U = S27
+# B2779U = B2779
+# 
+# load( paste0( parametros$RData_dem, 'proyeccionesComision_2024.RData' ) )
+# 
+# S21C = S21
+# B2179C = B2179
+# S22C = S22
+# B2279C = B2279
+# S23C = S23
+# B2379C = B2379
+# S27C = S27
+# B2779C = B2779
+# 
+# save( S21B, B2179B, S22B, B2279B,
+#       S23B, B2379B, S27B, B2779B,
+#       S21I, B2179I, S22I, B2279I,
+#       S23I, B2379I, S27I, B2779I,
+#       S21U, B2179U, S22U, B2279U,
+#       S23U, B2379U, S27U, B2779U,
+#       S21C, B2179C, S22C, B2279C,
+#       S23C, B2379C, S27C, B2779C,
+#       IPC, CFB, SBU, q7999,
+#       file = 'salarios.RData' )
+#####
+
+load( 'salarios.RData' )
+
+load( 'IESS_tm_tabla_dinamica_05-08-2026.RData' )
+
+EdadImposicionesIntegral = read.delim( 'EdadImposicionesIntegral.tsv', sep = '\t' )
+EdadImposicionesUrgente = read.delim( 'EdadImposicionesUrgente.tsv', sep = '\t' )
+EdadImposicionesComision = read.delim( 'EdadImposicionesComision.tsv', sep = '\t' )
+EdadImposicionesBase = read.delim( 'EdadImposicionesBase.tsv', sep = '\t' )
+
+EdadImposicionesIntegral[ is.na( EdadImposicionesIntegral ) ] <- 999
+EdadImposicionesUrgente[ is.na( EdadImposicionesUrgente ) ] <- 999
+EdadImposicionesComision[ is.na( EdadImposicionesComision ) ] <- 999
+EdadImposicionesBase[ is.na( EdadImposicionesBase ) ] <- 999
+
+t = 2026 #año actual
+x = 55 #edad actual del afiliado (diciembre de 2026)
+a = 25 * 12 #imposiciones actuales del afiliado (diciembre de 2026)
+s = 'H' #sexo del afiliado
+sal = 1500 #salario promedio del afiliado con el que esperqa jubilarse
+
+####sin reforma
+tB = t
+xB = x
+aB = a
+
+i = max( which( EdadImposicionesBase$Edad <= xB ) )
+j = tB - 2022
+while( EdadImposicionesBase[ i, j ] > aB ){
+  tB = tB + 1
+  xB = xB + 1
+  aB = aB + 12
+  i = i + 1
+  j = j + 1
+}
+reqB = EdadImposicionesBase[ i, j ]
+nMAB = 5
+coefB = ifelse( aB <= 35, 0.4375 + ( floor( aB / 12 ) - 5 ) * 0.0125,
+                ifelse( aB == 36, 0.8325,
+                        ifelse( aB == 37, 0.8605,
+                                ifelse( aB == 38, 0.8970,
+                                        ifelse( aB == 39, 0.9430, 1 + ( floor( aB / 12 ) - 40 ) * 0.0125 ) ) ) ) )
+salB = sal
+pensB = coefB * salB
+
+# s21 = S27B[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s22 = S22B[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s23 = S23B[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s27 = S27B[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# 
+# k = which.min( abs( sal - c( s21, s22, s23, s27 ) ) )
+# 
+# if( k == 1 ){
+#   rel = sal / S21B[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubB = rel * S21B[ as.character( tB ), as.character( xB ), as.character( floor( aB / 12 ) ), s ]
+#   pensB = rel * B2179B[ as.character( tB ), as.character( xB ), as.character( floor( aB / 12 ) ), s ]
+# } else if ( k == 2 ){
+#   rel = sal / S22B[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubB = rel * S22B[ as.character( tB ), as.character( xB ), as.character( floor( aB / 12 ) ), s ]
+#   pensB = rel * B2279B[ as.character( tB ), as.character( xB ), as.character( floor( aB / 12 ) ), s ]
+# } else if ( k == 3 ){
+#   rel = sal / S23B[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubB = rel * S23B[ as.character( tB ), as.character( xB ), as.character( floor( aB / 12 ) ), s ]
+#   pensB = rel * B2379B[ as.character( tB ), as.character( xB ), as.character( floor( aB / 12 ) ), s ]
+# } else if ( k == 4 ){
+#   rel = sal / S27B[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubB = rel * S27B[ as.character( tB ), as.character( xB ), as.character( floor( aB / 12 ) ), s ]
+#   pensB = rel * B2779B[ as.character( tB ), as.character( xB ), as.character( floor( aB / 12 ) ), s ]
+# }
+
+###reforma integral
+tI = t
+xI = x
+aI = a
+
+i = max( which( EdadImposicionesIntegral$Edad <= xI ) )
+j = tI - 2022
+while( EdadImposicionesIntegral[ i, j ] > aI ){
+  tI = tI + 1
+  xI = xI + 1
+  aI = aI + 12
+  i = i + 1
+  j = j + 1
+}
+reqI = EdadImposicionesIntegral[ i, j ]
+nMAI = ifelse( tI <= 2027, 5,
+               ifelse( tI == 2028, 10,
+                       ifelse( tI == 2029, 15,
+                               ifelse( tI == 2030, 20,
+                                       ifelse( tI == 2031, 25, 25 + tI - 2031 ) ) ) ) )
+nMAI = min( floor( aI / 12 ), nMAI )
+paramImpo = round( ( 0.5 + ( 0.8 - 0.5 ) / ( 1 + exp( -0.1385 * ( aI - 25 ) ) ) ) - 0.5 , 4 )
+paramEdad = round( ( 0.8 + ( 1.2 - 0.8 ) / ( 1 + exp( -0.4 * ( xI - 65 ) ) ) ), 4 )
+paramIngr = round( ( 1.2 + ( 0.8 - 1.2 ) / ( 1 + exp( -8 * ( floor( 20 * sal / max( CFB[ as.character( tI - 1 ), , , ] ) ) / 20 - 1 ) ) ) ), 4 )
+paramRSop = round( ( 0.8 + ( 1.2 - 0.8 ) / ( 1 + exp( -2 * ( floor( 10 * sum( Poblacion[ as.character( tI - 1 ), 20:64, , ] ) / sum( Poblacion[ as.character( tI - 1 ), 65:100, , ] ) ) / 10 - 4 ) ) ) ), 4 ) 
+coefI = paramImpo * paramEdad * paramIngr * paramRSop + 0.5
+salI = sal
+pensI = coefI * salI
+
+# s21 = S27I[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s22 = S22I[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s23 = S23I[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s27 = S27I[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# 
+# k = which.min( abs( sal - c( s21, s22, s23, s27 ) ) )
+# 
+# if( k == 1 ){
+#   rel = sal / S21I[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubI = rel * S21I[ as.character( tI ), as.character( xI ), as.character( floor( aI / 12 ) ), s ]
+#   pensI = rel * B2179I[ as.character( tI ), as.character( xI ), as.character( floor( aI / 12 ) ), s ]
+# } else if ( k == 2 ){
+#   rel = sal / S22I[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubI = rel * S22I[ as.character( tI ), as.character( xI ), as.character( floor( aI / 12 ) ), s ]
+#   pensI = rel * B2279I[ as.character( tI ), as.character( xI ), as.character( floor( aI / 12 ) ), s ]
+# } else if ( k == 3 ){
+#   rel = sal / S23I[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubI = rel * S23I[ as.character( tI ), as.character( xI ), as.character( floor( aI / 12 ) ), s ]
+#   pensI = rel * B2379I[ as.character( tI ), as.character( xI ), as.character( floor( aI / 12 ) ), s ]
+# } else if ( k == 4 ){
+#   rel = sal / S27I[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubI = rel * S27I[ as.character( tI ), as.character( xI ), as.character( floor( aI / 12 ) ), s ]
+#   pensI = rel * B2779I[ as.character( tI ), as.character( xI ), as.character( floor( aI / 12 ) ), s ]
+# }
+
+#reforma urgente
+tU = t
+xU = x
+aU = a
+
+i = max( which( EdadImposicionesUrgente$Edad <= xU ) )
+j = tU - 2022
+while( EdadImposicionesUrgente[ i, j ] > aU ){
+  tU = tU + 1
+  xU = xU + 1
+  aU = aU + 12
+  i = i + 1
+  j = j + 1
+}
+reqU = EdadImposicionesUrgente[ i, j ]
+nMAU = min( floor( aU / 12 ),  ifelse( tU <= 2027, 5, 5 + tU - 2027 ) )
+paramImpo = round( ( 0.5 + ( 0.8 - 0.5 ) / ( 1 + exp( -0.1385 * ( aI - 25 ) ) ) ) - 0.5 , 4 )
+paramEdad = round( ( 0.8 + ( 1.2 - 0.8 ) / ( 1 + exp( -0.4 * ( xI - 65 ) ) ) ), 4 )
+coefU = paramImpo * paramEdad + 0.5
+salU = sal
+pensU = coefU * salU
+
+# s21 = S27U[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s22 = S22U[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s23 = S23U[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s27 = S27U[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# 
+# k = which.min( abs( sal - c( s21, s22, s23, s27 ) ) )
+# 
+# if( k == 1 ){
+#   rel = sal / S21U[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubU = rel * S21U[ as.character( tU ), as.character( xU ), as.character( floor( aU / 12 ) ), s ]
+#   pensU = rel * B2179U[ as.character( tU ), as.character( xU ), as.character( floor( aU / 12 ) ), s ]
+# } else if ( k == 2 ){
+#   rel = sal / S22U[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubU = rel * S22U[ as.character( tU ), as.character( xU ), as.character( floor( aU / 12 ) ), s ]
+#   pensU = rel * B2279U[ as.character( tU ), as.character( xU ), as.character( floor( aU / 12 ) ), s ]
+# } else if ( k == 3 ){
+#   rel = sal / S23U[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubU = rel * S23U[ as.character( tU ), as.character( xU ), as.character( floor( aU / 12 ) ), s ]
+#   pensU = rel * B2379U[ as.character( tU ), as.character( xU ), as.character( floor( aU / 12 ) ), s ]
+# } else if ( k == 4 ){
+#   rel = sal / S27U[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubU = rel * S27U[ as.character( tU ), as.character( xU ), as.character( floor( aU / 12 ) ), s ]
+#   pensU = rel * B2779U[ as.character( tU ), as.character( xU ), as.character( floor( aU / 12 ) ), s ]
+# }
+
+#reforma comisión
+tC = t
+xC = x
+aC = a
+
+i = max( which( EdadImposicionesComision$Edad <= xC ) )
+j = tC - 2022
+while( EdadImposicionesComision[ i, j ] > aC ){
+  tC = tC + 1
+  xC = xC + 1
+  aC = aC + 12
+  i = i + 1
+  j = j + 1
+}
+reqC = EdadImposicionesComision[ i, j ]
+nMAC = min( 30, floor( aC / 12 ), ifelse( tC <= 2027, 5, 5 + tC - 2027 ) )
+coefC = ( ( floor( aC / 12 ) / iess_dinamica[ seguro == 'SGO' & grupo == 'Pensionistas vejez' & sexo == 'T' & x == xC & t == tC, ]$ext ) /
+            ( 40 / iess_dinamica[ seguro == 'SGO' & grupo == 'Pensionistas vejez' & sexo == 'T' & x == '70' & t == tC, ]$ext ) ) * 0.60
+salC = sal
+pensC = coefC * salC + 0.5 * max( SBU[ as.character( tC ), , , ] )
+
+# s21 = S27C[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s22 = S22C[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s23 = S23C[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# s27 = S27C[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+# 
+# k = which.min( abs( sal - c( s21, s22, s23, s27 ) ) )
+# 
+# if( k == 1 ){
+#   rel = sal / S21C[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubC = rel * S21C[ as.character( tC ), as.character( xC ), as.character( floor( aC / 12 ) ), s ]
+#   pensC = rel * B2179C[ as.character( tC ), as.character( xC ), as.character( floor( aC / 12 ) ), s ]
+# } else if ( k == 2 ){
+#   rel = sal / S22C[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubC = rel * S22C[ as.character( tC ), as.character( xC ), as.character( floor( aC / 12 ) ), s ]
+#   pensC = rel * B2279C[ as.character( tC ), as.character( xC ), as.character( floor( aC / 12 ) ), s ]
+# } else if ( k == 3 ){
+#   rel = sal / S23C[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubC = rel * S23C[ as.character( tC ), as.character( xC ), as.character( floor( aC / 12 ) ), s ]
+#   pensC = rel * B2379C[ as.character( tC ), as.character( xC ), as.character( floor( aC / 12 ) ), s ]
+# } else if ( k == 4 ){
+#   rel = sal / S27C[ as.character( t ), as.character( x ), as.character( floor( a / 12 ) ), s ]
+#   sjubC = rel * S27C[ as.character( tC ), as.character( xC ), as.character( floor( aC / 12 ) ), s ]
+#   pensC = rel * B2779C[ as.character( tC ), as.character( xC ), as.character( floor( aC / 12 ) ), s ]
+# }
+
+print( as.integer( c( t, x, a, sal ) ) )
+print( as.integer( c( tB, xB, aB, reqB, floor( aB / 12 ), nMAB, 10000 * coefB, pensB, max( SBU[ as.character( tB ), , , ] ), max( CFB[ as.character( tB ), , , ] ) ) ) )
+print( as.integer( c( tI, xI, aI, reqI, floor( aI / 12 ), nMAI, 10000 * coefI, pensI, max( SBU[ as.character( tI ), , , ] ), max( CFB[ as.character( tI ), , , ] ) ) ) )
+print( as.integer( c( tU, xU, aU, reqU, floor( aU / 12 ), nMAU, 10000 * coefU, pensU, max( SBU[ as.character( tU ), , , ] ), max( CFB[ as.character( tU ), , , ] ) ) ) )
+print( as.integer( c( tC, xC, aC, reqC, floor( aC / 12 ), nMAC, 10000 * coefC, pensC, max( SBU[ as.character( tC ), , , ] ), max( CFB[ as.character( tC ), , , ] ) ) ) )

@@ -529,3 +529,12 @@ main{padding-top:0}
 .sim-gen-t{margin:0;font-size:16px;line-height:1.55;color:#e6ecf5}
 .sim-gen-t b{color:#fff}
 @media (max-width:760px){.sim-gen{flex-direction:column;align-items:flex-start;gap:14px;padding:18px}.sim-gen-hoy{border-right:0;padding:0 0 14px;border-bottom:1px solid rgba(255,255,255,.2);width:100%}.sim-gen-v{font-size:22px}}
+/* v27: complemento — aportes y estado del fondo */
+.sim-fondo-card{margin-top:24px}
+.sim-fintro{margin:-4px 0 14px;color:var(--txt2,#5a6478);font-size:14px}
+.sim-fondo .sim-fgrupo th{background:#eef3fa;color:#0b2a55;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:8px 14px}
+.sim-cmp .sim-malo{color:#c0392b}
+.sim-fondo .sim-cnota{font-size:13px;line-height:1.5;display:block;text-align:left}
+.sim-fondo-card .sim-mv .sim-cnota{font-size:13px;line-height:1.5;display:block;margin-top:6px}
+.sim-fnota{margin:14px 0 0;font-size:13px;color:var(--txt2,#5a6478);border-left:3px solid #257de0;padding:6px 12px;background:#f5f8fc}
+.sim-sec .info{margin-left:6px;vertical-align:middle}
