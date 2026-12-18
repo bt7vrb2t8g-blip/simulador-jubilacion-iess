@@ -105,7 +105,7 @@ datos = {
     'primas': {},
 }
 # Esperanza de vida oficial (tabla dinámica IESS, SGO): pensionistas de vejez desde 60 años;
-# de 55 a 59 años, afiliados. ext[sexo][edad] = {año: años}
+# de 55 a 59 años, extrapolada: log(qx) lineal ajustado a 60-69 y e_x = (1-q_x)(1+e_{x+1}) + q_x/2. ext[sexo][edad] = {año: años}
 datos['ext'] = {}
 for r in lee('esperanza_vida_iess.csv'):
     datos['ext'].setdefault(r['sexo'], {}).setdefault(int(r['edad']), {})[int(r['anio'])] = round(float(r['ext']), 4)

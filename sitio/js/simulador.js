@@ -53,7 +53,7 @@
   function sbuNom(anio) { return NOM[clamp(anio, NOM_MIN, NOM_MAX)][0]; }
   function cfbNom(anio) { return NOM[clamp(anio, NOM_MIN, NOM_MAX)][1]; }
   var r4 = function (v) { return Math.round(v * 1e4) / 1e4; };
-  // esperanza de vida oficial: pensionistas de vejez (60+) o afiliados (55-59), por sexo T/H/M
+  // esperanza de vida oficial de pensionistas de vejez (60+); de 55 a 59, extrapolada; sexo T/H/M
   function ext(sexo, edad, anio) {
     var t = (S.ext[sexo] || S.ext.T)[clamp(edad, 55, 100)];
     if (!t) return null;
