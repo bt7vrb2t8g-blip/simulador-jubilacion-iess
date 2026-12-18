@@ -313,7 +313,8 @@
       if (!x.ok) return '';
       var c = '';
       if (x.esc.id === 'actual') c = '';
-      else if (base.ok) { var dp = Math.round(x.p.monto - base.p.monto); c = Math.abs(dp) < 1 ? chip('igual', 'igual que hoy') : chip(dp < 0 ? 'peor' : 'mejor', usd(Math.abs(dp)) + (dp < 0 ? ' menos' : ' más')); }
+      // se comparan porcentajes del sueldo: los montos son de años distintos y no se restan
+      else if (base.ok) { var dp = Math.round(x.p.monto / d.sueldo * 100) - Math.round(base.p.monto / d.sueldo * 100); c = dp === 0 ? chip('igual', 'igual % que hoy') : chip(dp < 0 ? 'peor' : 'mejor', Math.abs(dp) + (Math.abs(dp) === 1 ? ' punto ' : ' puntos ') + (dp < 0 ? 'menos' : 'más')); }
       return '<b class="sim-cbig"><span class="sim-anima" data-v="' + Math.round(x.p.monto) + '" data-k="pen-' + x.esc.id + '" data-usd="1">' + usd(x.p.monto) + '</span></b><span class="sim-csub">' + Math.round(x.p.monto / d.sueldo * 100) + ' % de su sueldo</span>' + c;
     }, 'sim-cprin');
     var fApo = fila(th('Su aporte al mes', 'aporte'), function (x) {
@@ -376,12 +377,12 @@
       if (!base.ok) return '';
       var ok = res.slice(1).filter(function (x) { return x.ok; });
       var rango = function (arr, f) { var a = Math.min.apply(null, arr), b = Math.max.apply(null, arr); return a === b ? f(a) : 'entre ' + f(a) + ' y ' + f(b); };
-      var dys = ok.map(function (x) { return x.r.edad - base.r.edad; }), dps = ok.map(function (x) { return Math.round(base.p.monto - x.p.monto); });
+      var dys = ok.map(function (x) { return x.r.edad - base.r.edad; }), pcs = ok.map(function (x) { return Math.round(x.p.monto / d.sueldo * 100); });
       var anos = function (n) { return n + (n === 1 ? ' año' : ' años'); };
       var eMin = Math.min.apply(null, dys), eMax = Math.max.apply(null, dys);
       var tE = eMax <= 0 ? 'a la misma edad o antes' : eMin <= 0 ? 'hasta ' + anos(eMax) + ' más tarde' : (eMin === eMax ? anos(eMax) : 'entre ' + eMin + ' y ' + anos(eMax)) + ' más tarde';
-      var pMin = Math.min.apply(null, dps), pMax = Math.max.apply(null, dps); // positivo = menos pensión que hoy
-      var tP = pMax <= 0 ? 'con igual o más pensión' : pMin < 0 ? 'con una pensión que va de ' + usd(-pMin) + ' más a ' + usd(pMax) + ' menos al mes' : pMin === 0 ? 'con hasta ' + usd(pMax) + ' menos al mes' : 'con ' + rango(dps, usd) + ' menos al mes';
+      var pMin = Math.min.apply(null, pcs), pMax = Math.max.apply(null, pcs), pHoy = Math.round(base.p.monto / d.sueldo * 100);
+      var tP = 'recibiría ' + (pMin === pMax ? 'el ' + pMin + ' %' : 'entre el ' + pMin + ' % y el ' + pMax + ' %') + ' de su sueldo (hoy, ' + pHoy + ' %)';
       return '<div class="sim-gen"><div class="sim-gen-hoy"><span class="sim-gen-l">Con las reglas de hoy</span><span class="sim-gen-v">' + base.r.edad + ' años · ' + usd(base.p.monto) + ' al mes</span><span class="sim-gen-s">se jubilaría en ' + base.r.anio + ', con el ' + Math.round(base.p.monto / d.sueldo * 100) + ' % de su sueldo</span></div>' +
         '<p class="sim-gen-t">Con las propuestas de reforma se jubilaría <b>' + tE + '</b> y <b>' + tP + '</b>.</p></div>';
     }
