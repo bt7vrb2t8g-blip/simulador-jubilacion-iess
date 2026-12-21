@@ -200,7 +200,7 @@
       sexo: document.querySelector('input[name=sexo]:checked').value,
       edad: Math.round(num('edad')), anios: num('anios'), sueldo: num('sueldo'),
       hijos: parseInt($('hijos').value, 10) || 0,
-      desde: $('desde').value ? parseInt($('desde').value, 10) : null
+      desde: null // se jubila en cuanto cumple los requisitos, como en el R
     };
   }
   function valida(d) {
@@ -572,9 +572,6 @@
   }
 
   function init() {
-    var sel = $('desde');
-    sel.innerHTML = '<option value="">Lo antes posible</option>';
-    for (var y = BASE; y <= 2075; y++) sel.innerHTML += '<option value="' + y + '">' + y + '</option>';
     $('sbu-hoy').textContent = 'USD ' + P.sbu_base;
     // barras deslizables sincronizadas con las casillas numéricas
     ['edad', 'anios', 'sueldo'].forEach(function (id) {

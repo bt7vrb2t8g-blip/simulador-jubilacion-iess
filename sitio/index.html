@@ -37,8 +37,6 @@
           <div class="sim-dual"><input id="anios-r" type="range" min="0" max="50" step="0.5" aria-label="Años de aporte (deslizar)"><input id="anios" type="number" inputmode="decimal" min="0" max="75" step="0.5" value="15"></div></div>
         <div class="sim-campo"><label for="sueldo">¿Con qué sueldo espera jubilarse? (USD) <button type="button" class="info" data-term="sueldo" aria-label="¿Qué sueldo debo poner?">?</button></label>
           <div class="sim-dual"><input id="sueldo-r" type="range" min="482" max="5000" step="10" aria-label="Sueldo (deslizar)"><input id="sueldo" type="number" inputmode="decimal" min="1" step="10" value="1500"></div><span id="sbu-hoy" hidden></span><small id="sbu-ref" class="sim-ref"></small></div>
-        <div class="sim-campo"><label for="desde">¿Desde qué año quiere jubilarse? <button type="button" class="info" data-term="desde" aria-label="¿Qué significa el año de jubilación?">?</button></label>
-          <select id="desde"></select></div>
         <div class="sim-campo" id="hijos-fila"><label for="hijos">¿Cuántos hijos tiene? <button type="button" class="info" data-term="hijos" aria-label="¿Por qué se preguntan los hijos?">?</button></label>
           <select id="hijos"><option value="0">Ninguno</option><option value="1">1</option><option value="2">2</option><option value="3">3 o más</option></select></div>
       </div>
@@ -118,6 +116,6 @@
 <dialog id="glosario" class="sim-dialog" aria-labelledby="gl-t"><form method="dialog"><h2 id="gl-t"></h2><div id="gl-c"></div><button class="gl-cerrar" value="cerrar">Entendido</button><button class="gl-x" value="cerrar" aria-label="Cerrar">×</button></form></dialog>
 <script src="js/vendor/echarts.min.js" defer></script>
 <script src="data/simulador.js?v=6" defer></script>
-<script src="js/simulador.js?v=36" defer></script>
+<script src="js/simulador.js?v=37" defer></script>
 </body>
 </html>

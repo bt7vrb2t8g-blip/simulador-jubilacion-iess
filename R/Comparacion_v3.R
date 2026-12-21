@@ -277,7 +277,7 @@ coefCant = ifelse( nC <= 35, 0.4375 + ( nC - 5 ) * 0.0125,
                                         ifelse( nC == 39, 0.9430, 1 + ( nC - 40 ) * 0.0125 ) ) ) ) )
 coefC = ( ( floor( aC / 12 ) / iess_dinamica[ seguro == 'SGO' & grupo == 'Pensionistas vejez' & sexo == 'T' & x == xC & t == tC, ]$ext ) /
             ( 40 / iess_dinamica[ seguro == 'SGO' & grupo == 'Pensionistas vejez' & sexo == 'T' & x == '70' & t == tC, ]$ext ) ) * 0.60
-coefC = min( 0.60, coefC ) # agregado: el porcentaje no pasa del 60 %
+if ( length( coefC ) > 0 ) coefC = min( 0.60, coefC ) # agregado: el porcentaje no pasa del 60 %
 salC = sal
 pensC = ( max( a, 0 ) * coefCant * sal + ( aC - max( a, 0 ) ) * ( coefC * salC + 0.5 * max( SBU[ as.character( tC ), , , ] ) ) ) / aC
 pensC = min( pensC, 2500 * max( IPC[ as.character( tC ), , , ] ) / max( IPC[ as.character( t ), , , ] ) )
