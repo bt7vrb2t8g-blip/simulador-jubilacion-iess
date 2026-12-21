@@ -231,7 +231,7 @@
     sbu: ['Sueldo básico y canasta ese año', '<p>Son el sueldo mínimo legal (SBU) y la canasta familiar básica proyectados para el año en que se jubilaría con cada propuesta. Con ellos se calculan las pensiones mínimas y máximas.</p><p> El sueldo básico sube cada año, así que el de su año de jubilación será mayor que el de hoy (USD ' + P.sbu_base + ' en 2026).</p><p>Úselo como referencia: el sueldo que ingresa debe ser el que espera tener <b>cuando se jubile</b>, y normalmente no debería ser menor que este valor.</p>'],
     aporte: ['Su aporte al mes', '<p>Es lo que se descuenta de su sueldo cada mes para el seguro de pensiones (IVM), calculado con el porcentaje que tendría el año en que se jubila.</p><ul><li>Su empleador también aporta otro porcentaje.</li><li>En la reforma integral, el Estado también aporta un porcentaje fijo.</li><li>Los porcentajes de las reformas suben de a poco desde 2028.</li></ul>'],
     promedio: ['Años que se promedian', '<p>La pensión se calcula sobre el promedio de sus <b>mejores sueldos</b>. Esta fila dice cuántos años de sueldo entran en ese promedio.</p><p>Hoy son los 5 mejores años. Con las reformas, el número de años aumenta poco a poco, así que el promedio se parece más a su sueldo de toda la vida.</p>'],
-    fondo: ['¿Cómo estaría el fondo?', '<p>Las pensiones se pagan con un fondo común del IESS. Esta parte muestra, según las proyecciones del estudio actuarial, cómo estaría ese fondo el año en que usted se jubila y 20 años después.</p><ul><li><b>Lo que entra cubre:</b> qué parte de las pensiones se paga con los aportes y otros ingresos de ese año.</li><li><b>Reservas:</b> para cuántos años de pensiones alcanzaría el dinero ahorrado. Si se acaba, el fondo ya no tendría reservas.</li><li><b>Afiliados por pensionista:</b> cuántas personas aportan por cada jubilado. Solo está proyectado para las reglas actuales.</li></ul><p>El estudio proyecta hasta 2064.</p>'],
+    fondo: ['¿Cómo estaría el fondo?', '<p>Las pensiones se pagan con un fondo común del IESS. Esta parte muestra, según las proyecciones del estudio actuarial, cómo estaría ese fondo el año en que usted se jubila y 20 años después.</p><ul><li><b>Lo que entra cubre:</b> qué parte de las pensiones se paga con los aportes y otros ingresos de ese año.</li><li><b>Reservas:</b> para cuántos años de pensiones alcanzaría el dinero ahorrado. Si se acaba, el fondo ya no tendría reservas.</li></ul><p>El estudio proyecta hasta 2064.</p>'],
     transicion: ['Mezcla de reglas (transición)', '<p>En la propuesta de la Comisión, los aportes que usted ya tiene hoy se pagan con las reglas actuales y los años que aporte después, con las nuevas. Su pensión es una mezcla de las dos, según cuántos años aportó en cada etapa.</p>']
   };
   function abreGlosario(term) {
@@ -323,11 +323,6 @@
       return '<b class="sim-cmed">' + usd(d.sueldo * pr[0] / 100) + '</b><span class="sim-csub">' + pct(pr[0], 2) + ' de su sueldo</span>' +
         '<span class="sim-csub">empleador: ' + pct(pr[1], 2) + (pr[2] ? ' · Estado: ' + pct(pr[2], 2) : '') + '</span>';
     });
-    var fMej = fila(th('Años que se promedian', 'promedio'), function (x) {
-      if (!x.ok) return '';
-      var n = mejoresAnios(x.esc.id, x.r.anio, Math.floor((x.r.meses + x.r.extra) / 12));
-      return '<b class="sim-cmed">' + n + (n === 1 ? ' año' : ' años') + '</b><span class="sim-csub">sus mejores sueldos</span>';
-    });
     var fSbu = fila(th('Sueldo básico y canasta ese año', 'sbu'), function (x) {
       if (!x.ok) return '';
       var v = sbuNom(x.r.anio);
@@ -346,7 +341,7 @@
       return notas.length ? '<span class="sim-cnota">' + notas.join('<br>') + '</span>' : '<span class="sim-cnada">—</span>';
     }, 'sim-cnotas');
     var tabla = '<div class="sim-cmp-wrap"><table class="sim-cmp"><thead><tr><th class="sim-cvacia"><span class="sr-only">Dato</span></th>' + cab + '</tr></thead><tbody>' +
-      fEdad + fReq + fPen + fSbu + fApo + fMej + (hayNotas ? fNot : '') + '</tbody></table></div>';
+      fEdad + fReq + fPen + fSbu + fApo + (hayNotas ? fNot : '') + '</tbody></table></div>';
     var movil = '<div class="sim-movil sim-cmp-m">' + res.map(function (x) {
       var t = '<div class="sim-mv-t"><span class="esc-dot" style="background:' + x.esc.color + '"></span>' + x.esc.nombre + '</div>';
       if (!x.ok) return '<div class="sim-mv"' + col(x) + '>' + t + no + '</div>';
@@ -355,8 +350,8 @@
         '<div><span class="sim-mv-l">Se jubila a los</span>' + celda(fEdad) + '</div>' +
         '<div><span class="sim-mv-l">Pensión al mes</span>' + celda(fPen) + '</div></div>' +
         '<div class="sim-mv-r">Pide ' + anosTxt(x.r.req) + ' de aporte · usted tendría ' + anosTxt(x.r.meses + x.r.extra) + '</div>' +
-        (function () { var pr = prima(x.esc.id, x.r.anio), n = mejoresAnios(x.esc.id, x.r.anio, Math.floor((x.r.meses + x.r.extra) / 12));
-          return '<div class="sim-mv-r">' + (pr ? 'Su aporte: ' + usd(d.sueldo * pr[0] / 100) + ' al mes (' + pct(pr[0], 2) + ') · ' : '') + 'promedia ' + n + (n === 1 ? ' año' : ' años') + ' de sueldo</div>'; })() + '</div>';
+        (function () { var pr = prima(x.esc.id, x.r.anio);
+          return pr ? '<div class="sim-mv-r">Su aporte: ' + usd(d.sueldo * pr[0] / 100) + ' al mes (' + pct(pr[0], 2) + ')</div>' : ''; })() + '</div>';
     }).join('') + '</div>';
     var resumen = '<div class="sim-k4">' + res.map(function (x) {
       var hoy = x.esc.id === 'actual';
@@ -407,7 +402,6 @@
         if (!x.ok) return '';
         var a20 = Math.min(x.r.anio + 20, FIN_FONDO), pr = prima(x.esc.id, x.r.anio), f = fondoEn(CLAVE_FONDO[x.esc.id], a20), t = [];
         if (pr) t.push((x.esc.id === 'actual' || x.r.anio < REF || pr[0] === (prima(x.esc.id, BASE) || [])[0] ? 'Pagaría ' : 'Llegaría a pagar ') + 'el ' + pct(pr[0], 2) + ' de su sueldo.');
-        if (x.esc.id === 'actual') { var dm = demoEn(a20); if (dm) t.push('Habría ' + dm.toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' afiliados aportando por cada pensionista.'); }
         if (f) {
           t.push('En ' + a20 + ', lo que entra al fondo pagaría el ' + Math.round(f.cubre * 100) + ' % de las pensiones.');
           t.push(f.reservas > 0 ? 'El fondo tendría reservas para ' + f.reservas.toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' años de pensiones.' : 'El fondo ya no tendría reservas.');
