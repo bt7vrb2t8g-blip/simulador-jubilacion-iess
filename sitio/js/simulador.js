@@ -429,7 +429,8 @@
         return '<tr><th scope="row" class="sim-cetq">' + etq + '</th>' + res.map(function (x) { return '<td' + col(x) + '>' + (x.ok ? celda(x) : '<span class="sim-cnada">—</span>') + '</td>'; }).join('') + '</tr>';
       };
       var fuera = '<span class="sim-cnada">después de ' + FIN_FONDO + '</span>';
-      var cuando = function (a0) { return a0 > FIN_FONDO ? 'en ' + FIN_FONDO + ' (fin del estudio)' : 'en ' + a0; };
+      var cuando = function (a0) { return a0 > FIN_FONDO ? 'en ' + FIN_FONDO + ' *' : 'en ' + a0; };
+      var hayFuera = res.some(function (x) { return x.ok && x.r.anio + 20 > FIN_FONDO; });
       var cubre = function (dt) { return function (x) {
         var a0 = x.r.anio + dt, a = Math.min(a0, FIN_FONDO), f = fondoEn(CLAVE_FONDO[x.esc.id], a); if (!f) return fuera;
         var c = Math.round(f.cubre * 100);
@@ -446,7 +447,7 @@
         var a20 = Math.min(x.r.anio + 20, FIN_FONDO), pr = prima(x.esc.id, x.r.anio, x.sal), f = fondoEn(CLAVE_FONDO[x.esc.id], a20), t = [];
         if (pr) t.push((x.esc.id === 'actual' || x.r.anio < REF || pr[0] === (prima(x.esc.id, BASE) || [])[0] ? 'Pagaría ' : 'Llegaría a pagar ') + 'el ' + pct(pr[0], 2) + ' de su sueldo.');
         if (f) {
-          t.push('En ' + a20 + ', lo que entra al fondo pagaría el ' + Math.round(f.cubre * 100) + ' % de las pensiones.');
+          t.push('En ' + a20 + (x.r.anio + 20 > FIN_FONDO ? ' *' : '') + ', lo que entra al fondo pagaría el ' + Math.round(f.cubre * 100) + ' % de las pensiones.');
           t.push(f.reservas > 0 ? 'El fondo tendría reservas para ' + f.reservas.toLocaleString('es-EC', { maximumFractionDigits: 1 }) + ' años de pensiones.' : 'El fondo ya no tendría reservas.');
         }
         return '<span class="sim-cnota">' + t.join(' ') + '</span>';
@@ -466,7 +467,7 @@
         return '<div class="sim-mv"' + col(x) + '><div class="sim-mv-t"><span class="esc-dot" style="background:' + x.esc.color + '"></span>' + x.esc.nombre + '</div>' + (x.ok ? frase(x) : '<span class="sim-cnada">—</span>') + '</div>';
       }).join('') + '</div>';
       return '<div class="card sim-res-card sim-fondo-card"><h2 class="sim-sec"><span class="paso">3</span> ¿Cómo estaría el fondo de pensiones? ' + info('fondo', 'el fondo de pensiones') + '</h2>' +
-        '<p class="sim-fintro">Según las proyecciones del estudio actuarial, que llegan hasta ' + FIN_FONDO + '.</p>' + tablaF + movilF + legal + '</div>';
+        '<p class="sim-fintro">Según las proyecciones del estudio actuarial, que llegan hasta ' + FIN_FONDO + '.</p>' + tablaF + movilF + (hayFuera ? '<p class="sim-fnota">* Las proyecciones del estudio actuarial llegan hasta ' + FIN_FONDO + '. Cuando el año cae después, se muestran los datos de ' + FIN_FONDO + ', el último año disponible.</p>' : '') + legal + '</div>';
     }
     var ref = $('sbu-ref');
     if (ref) ref.innerHTML = base.ok ? 'Use el sueldo que espera tener al jubilarse. Referencia: el sueldo básico sería de <b>' + usd(sbuNom(base.r.anio)) + '</b> en ' + base.r.anio + '.' : 'Use el sueldo que espera tener al jubilarse.';
