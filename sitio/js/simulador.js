@@ -384,7 +384,7 @@
       return notas.length ? '<span class="sim-cnota">' + notas.join('<br>') + '</span>' : '<span class="sim-cnada">—</span>';
     }, 'sim-cnotas');
     var tabla = '<div class="sim-cmp-wrap"><table class="sim-cmp"><thead><tr><th class="sim-cvacia"><span class="sr-only">Dato</span></th>' + cab + '</tr></thead><tbody>' +
-      fEdad + fReq + fPen + fSbu + fApo + (hayNotas ? fNot : '') + '</tbody></table></div>';
+      fEdad + fReq + fPen + fSbu + fApo + '</tbody></table></div>';
     var movil = '<div class="sim-movil sim-cmp-m">' + res.map(function (x) {
       var t = '<div class="sim-mv-t"><span class="esc-dot" style="background:' + x.esc.color + '"></span>' + x.esc.nombre + '</div>';
       if (!x.ok) return '<div class="sim-mv"' + col(x) + '>' + t + no + '</div>';
